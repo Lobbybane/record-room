@@ -774,8 +774,29 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
 .person:has(.elf-hat) .holiday-hats { display: none; }
 .passerby .umbrella { display: none; }
 /* Christmas on the street: wreaths on the lamp posts and a snowman (any city view). */
-.street :is(.lamp-wreaths, .snowman) { display: none; }
-.stage[data-holiday~="winter"] .street :is(.lamp-wreaths, .snowman) { display: inline; }
+.street :is(.lamp-wreaths, .snowman, .xmas-street) { display: none; }
+.stage[data-holiday~="winter"] .street :is(.lamp-wreaths, .snowman, .xmas-street) { display: inline; }
+/* The festive street (Christmas): lights between the lamp posts, the cocoa stall, carollers,
+   a big lit tree above the roofs (js/city.js) and snow on the roofs (also when it snows). */
+.street-lights .sb, .market .sb, .city-tree .ct { animation: xmas-twinkle 2.4s ease-in-out infinite; }
+:is(.street-lights, .market) .sb.s1, .city-tree .ct.c1 { animation-delay: -.8s; animation-duration: 2.9s; }
+:is(.street-lights, .market) .sb.s2, .city-tree .ct.c2 { animation-delay: -1.6s; animation-duration: 2s; }
+.city-tree .ct-star { filter: drop-shadow(0 0 2px #FFD34A); }
+.city-tree, .roof-snow { display: none; }
+.stage[data-holiday~="winter"] .city-tree { display: inline; }
+.stage:is([data-holiday~="winter"], [data-weather="snow"]) .roof-snow { display: inline; }
+.roof-snow { fill: #E8ECFF; }
+.stage:is([data-sky="dusk"], [data-sky="midnight"]) .roof-snow { fill: #B8B4E0; }
+.market-sign { font: 800 3.4px var(--ios-font); fill: #FFE7A8; letter-spacing: .2px; }
+.market-steam path { animation: market-steam 2.6s ease-out infinite; }
+.market-steam path + path { animation-delay: -1.3s; }
+@keyframes market-steam { 0% { opacity: 0; translate: 0 1px; } 30% { opacity: .7; } 100% { opacity: 0; translate: 0 -3px; } }
+.carol-n { font: 700 5px var(--ios-font); fill: #FFE7A8; animation: carol-n 4.4s ease-out infinite; }
+@keyframes carol-n { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 3px -14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .street-lights .sb, .market .sb, .city-tree .ct, .market-steam path { animation: none; }
+  .carol-n { animation: none; opacity: .8; }
+}
 .stage:is([data-weather="rain"], [data-weather="storm"]) .passerby .umbrella { display: inline; }
 .bld.t1 { fill: var(--bld-1); } .bld.t2 { fill: var(--bld-2); } .bld.t3 { fill: var(--bld-3); } .bld.t4 { fill: var(--bld-4); }
 .cornice { fill: rgba(255, 255, 255, .09); }
