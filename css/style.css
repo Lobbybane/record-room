@@ -741,6 +741,7 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
 .headlight { filter: drop-shadow(0 0 2px #FFF4D6); }
 .stage:is([data-sky="golden"], [data-sky="sunrise"]) .headlight { filter: none; }
 /* Birds flap as they fly. */
+.carol-note { fill: #FFE7A8; font: 700 14px var(--ios-font); pointer-events: none; }
 .sleigh { position: absolute; top: 0; left: 0; overflow: visible; }
 /* Santa's sleigh (js/outside.js): reindeer gallop, Rudolph's nose glows, glitter twinkles. */
 .sleigh .rd { animation: rd-gallop .5s ease-in-out infinite alternate; }
