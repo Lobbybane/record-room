@@ -1622,6 +1622,49 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
   .xmas-cafe :is(.tl, .ic, .star-glow, .flake, .neon-star) { animation: none; }
 }
 
+/* ---------- Christmas in every room (js/xmas.js; the café has its own) ----------
+   A tree at the front right in front of the record cabinet (a copy of the café tree), with
+   presents that pile up through December and lights that change pattern with a tap. */
+.xmas-room { display: none; }
+.stage[data-holiday~="winter"]:not([data-room="cafe"]):not([data-room="theater"]) .xmas-room { display: block; }
+.tree-btn {
+  position: absolute; left: 1046px; top: 500px; z-index: 5;
+  width: 180px; height: 300px; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tree-btn:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; border-radius: 12px; }
+.tree-label {
+  position: absolute; left: 1135px; top: 452px; z-index: 34; translate: -50% 0;
+  padding: 5px 12px; border-radius: 999px; background: rgba(21, 19, 43, .78); color: #FFF3D6;
+  font: 700 15px var(--ios-font); white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease;
+}
+.tree-label.shown { opacity: 1; transform: none; }
+.room-present { opacity: 0; transition: opacity .6s ease var(--d, 0s); }
+.room-present.shown { opacity: 1; }
+.opened-pile { display: none; }
+.stage[data-xmas="morning"] .opened-pile { display: inline; }
+.stage[data-xmas="morning"] .present-pile { display: none; }
+#room-tree .star-glow { animation: star-glow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#room-tree .tree-star { transform-box: fill-box; transform-origin: center; }
+#room-tree.star-pop .tree-star { animation: star-pop .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes star-pop { 40% { scale: 1.45; rotate: 18deg; } }
+/* The light patterns (data-pattern on the layer; --i is each bulb's number). */
+#room-tree[data-pattern="twinkle"] .tl { animation: xmas-twinkle 2.6s ease-in-out infinite; }
+#room-tree[data-pattern="twinkle"] .tl.t1 { animation-delay: -.65s; animation-duration: 3.1s; }
+#room-tree[data-pattern="twinkle"] .tl.t2 { animation-delay: -1.3s; animation-duration: 2.2s; }
+#room-tree[data-pattern="twinkle"] .tl.t3 { animation-delay: -1.95s; animation-duration: 3.4s; }
+#room-tree[data-pattern="chase"] .tl { animation: tree-chase 1.8s linear infinite; animation-delay: calc(var(--i) * .09s - 4s); }
+@keyframes tree-chase { 0%, 100% { opacity: .2; } 12% { opacity: 1; } 30% { opacity: .2; } }
+#room-tree[data-pattern="breathe"] .tl { animation: tree-breathe 3.4s ease-in-out infinite; }
+@keyframes tree-breathe { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+#room-tree[data-pattern="flash"] .tl { animation: tree-flash .9s steps(1) infinite; }
+#room-tree[data-pattern="flash"] .tl:is(.t1, .t3) { animation-delay: -.45s; }
+@keyframes tree-flash { 0% { opacity: 1; } 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) {
+  #room-tree :is(.tl, .star-glow, .tree-star) { animation: none !important; }
+}
+
 .barista-arm { transform-box: view-box; transform-origin: 1166px 458px; transition: transform .6s cubic-bezier(.45, .05, .55, .95); }
 @keyframes steam-pitcher { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg) translateY(-2px); } }
 .barista-head { transform-box: view-box; transform-origin: 1146px 440px; transition: transform .6s cubic-bezier(.45, .05, .55, .95); }

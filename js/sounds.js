@@ -112,6 +112,24 @@ export const sfx = {
     noiseBurst({ at: 0.06, duration: 0.025, type: 'highpass', freq: 3200, gain: 0.18 });
   },
 
+  // Sleigh bells: quick shakes of little metal bells (Santa's sleigh, the dog's collar).
+  bells(shakes = 6) {
+    if (!ready()) return;
+    for (let i = 0; i < shakes; i++) {
+      const at = i * 0.16 + Math.random() * 0.03;
+      noiseBurst({ at, duration: 0.09, type: 'bandpass', freq: 7200, q: 3, gain: 0.07, attack: 0.004 });
+      for (const f of [2637, 3951, 5274]) {
+        tone({ at: at + Math.random() * 0.02, duration: 0.18, freq: f * (0.98 + Math.random() * 0.04), gain: 0.018, attack: 0.002 });
+      }
+    }
+  },
+
+  // The tree's lights changing: a little sparkle running up.
+  sparkle() {
+    if (!ready()) return;
+    [1568, 1976, 2349, 3136].forEach((freq, i) => tone({ at: i * 0.06, duration: 0.5, freq, gain: 0.05, attack: 0.004 }));
+  },
+
   // A record sliding out of its sleeve or back in.
   swoosh() {
     if (!ready()) return;
