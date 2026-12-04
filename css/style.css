@@ -1059,7 +1059,7 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .stage[data-view="window"] .grain { background-size: calc(200px * var(--ctl, 1)) calc(200px * var(--ctl, 1)); } /* same grain as in the room */
 /* Looking out, everything in the room that isn't around the window is hidden: it's off screen
    anyway, and drawn close up it would use far too much memory on a phone. */
-.stage[data-view="window"]:not(.zooming) > :not(.wall, .curtain-rod, .curtain, .window-frame, .glass, .mullion, .lights-wire, #lights, .holiday-garland, .holiday-window, .sill, .snow-cap, .shells, .holiday-sill, .cafe-bar, .pumpkin-glow, .pumpkin, .sill-plant, .xmas-tree-layer, .pet-cat, .room-controls, .tv-set, .window-glow, .storm-flash, .room-dim, .vignette, .grain, .luggage-rack, .greenhouse-plants, .treehouse-vines, .ghost, .love-hearts, #candles, #np-status) { visibility: hidden; }
+.stage[data-view="window"]:not(.zooming) > :not(.wall, .curtain-rod, .curtain, .window-frame, .glass, .mullion, .lights-wire, #lights, .holiday-garland, .holiday-window, .sill, .snow-cap, .shells, .holiday-sill, .cafe-bar, .pumpkin-glow, .pumpkin, .sill-plant, .xmas-tree-layer, .pet-cat, .room-controls, .tv-set, .window-glow, .storm-flash, .room-dim, .vignette, .grain, .luggage-rack, .greenhouse-plants, .treehouse-vines, .ghost, .love-hearts, .cat-bauble, #candles, #np-status) { visibility: hidden; }
 .stage.zooming .room-controls { opacity: 0; pointer-events: none; transition-duration: .15s; }
 .stage[data-view="window"]:not([data-layout="phone"]) .tv-set { z-index: 30; transform: var(--tv-t); transform-origin: 0 0; }
 .stage[data-view="window"] .tv-antenna { display: none; }
@@ -1246,6 +1246,15 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .stage[data-holiday~="lunar"] .fw2 { color: #FFD38A; }
 .stage[data-holiday~="diwali"] .firework { color: #FFD38A; }
 .stage[data-holiday~="diwali"] .fw2 { color: #FF9A3C; }
+
+/* Festive pets at Christmas: the dog wears antlers and a red nose, both have a bell collar,
+   and the cat has a bauble on the sill to bat at (js/life.js). */
+.pet-xmas, .cat-bauble { display: none; }
+.stage[data-holiday~="winter"] .pet-xmas { display: inline; }
+.stage[data-holiday~="winter"][data-hat="winter"] .pet-dog .pet-hat-cone { display: none !important; }
+.stage[data-holiday~="winter"]:not([data-room="cafe"]):not([data-room="theater"])[data-pet="cat"] .cat-bauble { display: block; }
+.cat-bauble { position: absolute; left: 906px; top: 404px; z-index: 4; overflow: visible; pointer-events: none; }
+.pet-dog .xmas-nose { filter: drop-shadow(0 0 2px rgba(255, 59, 78, .8)); }
 
 /* Holiday hats (data-hat names the holiday; see HAT_FOR in js/holidays.js). */
 .hat, .pet-hat { display: none; }
