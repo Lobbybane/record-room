@@ -1669,6 +1669,17 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
    presents that pile up through December and lights that change pattern with a tap. */
 .xmas-room { display: none; }
 .stage[data-holiday~="winter"]:not([data-room="cafe"]):not([data-room="theater"]) .xmas-room { display: block; }
+.pj-patterns { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* Christmas Eve and Christmas morning (data-xmas from js/decor.js): milk and cookies on the
+   sill on the Eve; on the morning crumbs, an empty glass and a thank-you note, full stockings,
+   opened presents under the tree and everyone (the room's own group) in pyjamas. */
+.xmas-cookies, .cookies-gone, .milk-gone, .note-morning, .stocking-fill, .pj { display: none; }
+.stage:is([data-xmas="eve"], [data-xmas="morning"]):not([data-room="cafe"]) .xmas-cookies { display: inline; }
+.stage[data-xmas="morning"] :is(.cookies-gone, .milk-gone, .note-morning, .stocking-fill) { display: inline; }
+.stage[data-xmas="morning"] :is(.cookies-full, .milk, .note-eve) { display: none; }
+.santa-note text { font: 700 3.6px var(--ios-font); fill: #8E2A2C; }
+.stage[data-xmas="morning"]:not([data-room="cafe"]) #people .person:not(.visitor) .pj { display: inline; }
+.stage[data-xmas="morning"]:not([data-room="cafe"]) #people .person:not(.visitor) .sleeve { stroke: var(--pj); }
 .tree-btn {
   position: absolute; left: 1046px; top: 500px; z-index: 5;
   width: 180px; height: 300px; padding: 0; border: 0; background: none; cursor: pointer;

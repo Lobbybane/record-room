@@ -96,6 +96,11 @@ function torso(style, color, extra = {}) {
     out += `<path d="M-2 -46 L-6 0" stroke="${shade}" stroke-width="2"/>
       <g fill="#E0C068"><circle cx="-8" cy="-34" r="1.6"/><circle cx="-9" cy="-24" r="1.6"/><circle cx="-10" cy="-14" r="1.6"/></g>`;
   }
+  // Christmas morning: pyjamas over whatever they wear (shown by CSS; the pattern is --pj).
+  out += `<g class="pj"><path d="${base}" style="fill: var(--pj)"/>`
+    + '<path d="M-7 -46 L-1 -39 L5 -46" fill="none" stroke="#F4ECFF" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<g fill="#F4ECFF"><circle cx="-1.5" cy="-32" r="1.3"/><circle cx="-2" cy="-22" r="1.3"/><circle cx="-2.5" cy="-12" r="1.3"/></g>'
+    + '<path d="M-1 -39 L-3 0" stroke="#000" stroke-opacity=".15" stroke-width="1"/></g>';
   // An apron over the front of whatever they wear (green for the barista; 'apron:<colour>').
   const apron = (extra.extras || []).find((e) => e.startsWith('apron'));
   if (apron) {
@@ -320,16 +325,16 @@ function arm(color, pose, item, skin, inHand) {
   const [ex, ey] = down ? [-2, -16] : [-4, -18];
   const [hx, hy] = down ? [-4, 0] : [-24, -15];
   const [px, py] = down ? [-4, -2] : [-22, -15];
-  const line = (d, stroke, w) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line = (d, stroke, w, cls = '') => `<path${cls ? ` class="${cls}"` : ''} d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const upper = `M2 -42 L${ex} ${ey}`;
   const fore = `M${ex} ${ey} L${px} ${py}`;
   const pivot = (x, y, cls, body) => `<g transform="translate(${x} ${y})"><g class="${cls}"><g transform="translate(${-x} ${-y})">${body}</g></g></g>`;
   return line(upper, edge, 11)
     + pivot(ex, ey, 'forearm', pivot(hx, hy, 'wrist', inHand)
-      + line(fore, edge, 11) + line(fore, color, 8)
+      + line(fore, edge, 11) + line(fore, color, 8, 'sleeve')
       + `<circle cx="${hx}" cy="${hy}" r="4" fill="${skin}"/>`
       + '<circle class="kernel-hand" cx="-25" cy="-19" r="2.6" fill="#FFF3C4"/>')
-    + line(upper, color, 8);
+    + line(upper, color, 8, 'sleeve');
 }
 
 const scarf = (c) => `<path d="M-10 -50 Q2 -42 12 -50 L13 -44 Q2 -36 -11 -44 Z" fill="${c}"/><path d="M-6 -44 L-10 -24 L-3 -23 L0 -42 Z" fill="${tint(c, -0.15)}"/>`;
@@ -369,7 +374,7 @@ export function personSvg(p, i, extraClass = '') {
   const fx = `<g class="zz"><text x="10" y="-92">z</text><text x="20" y="-104">z</text></g>`
     + (p.core && i === 0 ? '<g class="huh"><circle cx="8" cy="-104" r="11" fill="#F4ECFF"/><text x="8" y="-99" text-anchor="middle">?</text></g>' : '');
   const s = p.s || 1.5;
-  return `<g class="${classes}" data-pid="${pid}" data-y="${p.z ?? p.y}" data-hold="${p.hold || ''}" data-face="${p.face || 'left'}" transform="translate(${p.x} ${p.y}) scale(${p.face === 'right' ? -s : s} ${s})" style="--d: ${((i * 0.23) % 0.8).toFixed(2)}s">
+  return `<g class="${classes}" data-pid="${pid}" data-y="${p.z ?? p.y}" data-hold="${p.hold || ''}" data-face="${p.face || 'left'}" transform="translate(${p.x} ${p.y}) scale(${p.face === 'right' ? -s : s} ${s})" style="--d: ${((i * 0.23) % 0.8).toFixed(2)}s; --pj: url(#pj-${pid % 4})">
     ${legs(pose, p.legs || '#3B3F78', p.shoes)}${skirt(topStyle, topColor, pose)}${upper}${fx}</g>`;
 }
 
