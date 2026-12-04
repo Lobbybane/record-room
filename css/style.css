@@ -741,6 +741,17 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
 .headlight { filter: drop-shadow(0 0 2px #FFF4D6); }
 .stage:is([data-sky="golden"], [data-sky="sunrise"]) .headlight { filter: none; }
 /* Birds flap as they fly. */
+.sleigh { position: absolute; top: 0; left: 0; overflow: visible; }
+/* Santa's sleigh (js/outside.js): reindeer gallop, Rudolph's nose glows, glitter twinkles. */
+.sleigh .rd { animation: rd-gallop .5s ease-in-out infinite alternate; }
+@keyframes rd-gallop { from { translate: 0 -.8px; } to { translate: 0 .8px; } }
+.sleigh .rudolph { filter: drop-shadow(0 0 2px #FF3B4E) drop-shadow(0 0 4px #FF6B7E); animation: rudolph 1.1s ease-in-out infinite; }
+@keyframes rudolph { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.sleigh .sleigh-bob { animation: sleigh-bob 2.2s ease-in-out infinite; }
+@keyframes sleigh-bob { 50% { translate: 0 -2px; } }
+.sleigh .glitter circle { fill: #FFE7A8; animation: glitter 1.2s ease-in-out infinite; }
+.sleigh .glitter circle:nth-child(2n) { animation-delay: -.6s; }
+@keyframes glitter { 50% { opacity: .2; } }
 .bird .wings { animation: wing-flap var(--flap, .34s) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes wing-flap { from { transform: scaleY(1); } to { transform: scaleY(-.55) translateY(-1px); } }
 .bird.gull .wings { animation-duration: .5s; }

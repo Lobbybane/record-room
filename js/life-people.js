@@ -70,6 +70,15 @@ export function initPeopleLife(theStage) {
   lastVisitor = Date.now() - 50_000; // the first visitor turns up after a little while
   const loop = () => setTimeout(async () => { tick(); loop(); }, rand(6000, 11000));
   loop();
+  // Santa's sleigh flying past (js/outside.js): somebody spots it.
+  stage.addEventListener('sleigh', () => setTimeout(() => {
+    if (!allowed()) return;
+    const el = pick(present());
+    if (!el) return;
+    busy.add(el.dataset.pid);
+    talk(el, dataOf(el), pick(['did you see that?!', 'was that… Santa?!', 'reindeer!! 🦌', 'make a wish!', 'look, the sleigh!', 'he\'s early this year']), 2600)
+      .finally(() => busy.delete(el.dataset.pid));
+  }, rand(1500, 3500)));
   // Blinks, on their own quicker rhythm.
   setInterval(() => {
     if (!allowed()) return;
