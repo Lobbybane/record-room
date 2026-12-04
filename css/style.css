@@ -741,6 +741,18 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
 .headlight { filter: drop-shadow(0 0 2px #FFF4D6); }
 .stage:is([data-sky="golden"], [data-sky="sunrise"]) .headlight { filter: none; }
 /* Birds flap as they fly. */
+.carol-note { fill: #FFE7A8; font: 700 14px var(--ios-font); pointer-events: none; }
+.sleigh { position: absolute; top: 0; left: 0; overflow: visible; }
+/* Santa's sleigh (js/outside.js): reindeer gallop, Rudolph's nose glows, glitter twinkles. */
+.sleigh .rd { animation: rd-gallop .5s ease-in-out infinite alternate; }
+@keyframes rd-gallop { from { translate: 0 -.8px; } to { translate: 0 .8px; } }
+.sleigh .rudolph { filter: drop-shadow(0 0 2px #FF3B4E) drop-shadow(0 0 4px #FF6B7E); animation: rudolph 1.1s ease-in-out infinite; }
+@keyframes rudolph { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.sleigh .sleigh-bob { animation: sleigh-bob 2.2s ease-in-out infinite; }
+@keyframes sleigh-bob { 50% { translate: 0 -2px; } }
+.sleigh .glitter circle { fill: #FFE7A8; animation: glitter 1.2s ease-in-out infinite; }
+.sleigh .glitter circle:nth-child(2n) { animation-delay: -.6s; }
+@keyframes glitter { 50% { opacity: .2; } }
 .bird .wings { animation: wing-flap var(--flap, .34s) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes wing-flap { from { transform: scaleY(1); } to { transform: scaleY(-.55) translateY(-1px); } }
 .bird.gull .wings { animation-duration: .5s; }
@@ -762,8 +774,29 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
 .person:has(.elf-hat) .holiday-hats { display: none; }
 .passerby .umbrella { display: none; }
 /* Christmas on the street: wreaths on the lamp posts and a snowman (any city view). */
-.street :is(.lamp-wreaths, .snowman) { display: none; }
-.stage[data-holiday~="winter"] .street :is(.lamp-wreaths, .snowman) { display: inline; }
+.street :is(.lamp-wreaths, .snowman, .xmas-street) { display: none; }
+.stage[data-holiday~="winter"] .street :is(.lamp-wreaths, .snowman, .xmas-street) { display: inline; }
+/* The festive street (Christmas): lights between the lamp posts, the cocoa stall, carollers,
+   a big lit tree above the roofs (js/city.js) and snow on the roofs (also when it snows). */
+.street-lights .sb, .market .sb, .city-tree .ct { animation: xmas-twinkle 2.4s ease-in-out infinite; }
+:is(.street-lights, .market) .sb.s1, .city-tree .ct.c1 { animation-delay: -.8s; animation-duration: 2.9s; }
+:is(.street-lights, .market) .sb.s2, .city-tree .ct.c2 { animation-delay: -1.6s; animation-duration: 2s; }
+.city-tree .ct-star { filter: drop-shadow(0 0 2px #FFD34A); }
+.city-tree, .roof-snow { display: none; }
+.stage[data-holiday~="winter"] .city-tree { display: inline; }
+.stage:is([data-holiday~="winter"], [data-weather="snow"]) .roof-snow { display: inline; }
+.roof-snow { fill: #E8ECFF; }
+.stage:is([data-sky="dusk"], [data-sky="midnight"]) .roof-snow { fill: #B8B4E0; }
+.market-sign { font: 800 3.4px var(--ios-font); fill: #FFE7A8; letter-spacing: .2px; }
+.market-steam path { animation: market-steam 2.6s ease-out infinite; }
+.market-steam path + path { animation-delay: -1.3s; }
+@keyframes market-steam { 0% { opacity: 0; translate: 0 1px; } 30% { opacity: .7; } 100% { opacity: 0; translate: 0 -3px; } }
+.carol-n { font: 700 5px var(--ios-font); fill: #FFE7A8; animation: carol-n 4.4s ease-out infinite; }
+@keyframes carol-n { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 3px -14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .street-lights .sb, .market .sb, .city-tree .ct, .market-steam path { animation: none; }
+  .carol-n { animation: none; opacity: .8; }
+}
 .stage:is([data-weather="rain"], [data-weather="storm"]) .passerby .umbrella { display: inline; }
 .bld.t1 { fill: var(--bld-1); } .bld.t2 { fill: var(--bld-2); } .bld.t3 { fill: var(--bld-3); } .bld.t4 { fill: var(--bld-4); }
 .cornice { fill: rgba(255, 255, 255, .09); }
@@ -1048,7 +1081,7 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .stage[data-view="window"] .grain { background-size: calc(200px * var(--ctl, 1)) calc(200px * var(--ctl, 1)); } /* same grain as in the room */
 /* Looking out, everything in the room that isn't around the window is hidden: it's off screen
    anyway, and drawn close up it would use far too much memory on a phone. */
-.stage[data-view="window"]:not(.zooming) > :not(.wall, .curtain-rod, .curtain, .window-frame, .glass, .mullion, .lights-wire, #lights, .holiday-garland, .holiday-window, .sill, .snow-cap, .shells, .holiday-sill, .cafe-bar, .pumpkin-glow, .pumpkin, .sill-plant, .xmas-tree-layer, .pet-cat, .room-controls, .tv-set, .window-glow, .storm-flash, .room-dim, .vignette, .grain, .luggage-rack, .greenhouse-plants, .treehouse-vines, .ghost, .love-hearts, #candles, #np-status) { visibility: hidden; }
+.stage[data-view="window"]:not(.zooming) > :not(.wall, .curtain-rod, .curtain, .window-frame, .glass, .mullion, .lights-wire, #lights, .holiday-garland, .holiday-window, .sill, .snow-cap, .shells, .holiday-sill, .cafe-bar, .pumpkin-glow, .pumpkin, .sill-plant, .xmas-tree-layer, .pet-cat, .room-controls, .tv-set, .window-glow, .storm-flash, .room-dim, .vignette, .grain, .luggage-rack, .greenhouse-plants, .treehouse-vines, .ghost, .love-hearts, .cat-bauble, #candles, #np-status) { visibility: hidden; }
 .stage.zooming .room-controls { opacity: 0; pointer-events: none; transition-duration: .15s; }
 .stage[data-view="window"]:not([data-layout="phone"]) .tv-set { z-index: 30; transform: var(--tv-t); transform-origin: 0 0; }
 .stage[data-view="window"] .tv-antenna { display: none; }
@@ -1235,6 +1268,15 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .stage[data-holiday~="lunar"] .fw2 { color: #FFD38A; }
 .stage[data-holiday~="diwali"] .firework { color: #FFD38A; }
 .stage[data-holiday~="diwali"] .fw2 { color: #FF9A3C; }
+
+/* Festive pets at Christmas: the dog wears antlers and a red nose, both have a bell collar,
+   and the cat has a bauble on the sill to bat at (js/life.js). */
+.pet-xmas, .cat-bauble { display: none; }
+.stage[data-holiday~="winter"] .pet-xmas { display: inline; }
+.stage[data-holiday~="winter"][data-hat="winter"] .pet-dog .pet-hat-cone { display: none !important; }
+.stage[data-holiday~="winter"]:not([data-room="cafe"]):not([data-room="theater"])[data-pet="cat"] .cat-bauble { display: block; }
+.cat-bauble { position: absolute; left: 906px; top: 404px; z-index: 4; overflow: visible; pointer-events: none; }
+.pet-dog .xmas-nose { filter: drop-shadow(0 0 2px rgba(255, 59, 78, .8)); }
 
 /* Holiday hats (data-hat names the holiday; see HAT_FOR in js/holidays.js). */
 .hat, .pet-hat { display: none; }
@@ -1620,6 +1662,60 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .xmas-cafe .gh-window { filter: drop-shadow(0 0 3px rgba(255, 211, 138, .8)); }
 @media (prefers-reduced-motion: reduce) {
   .xmas-cafe :is(.tl, .ic, .star-glow, .flake, .neon-star) { animation: none; }
+}
+
+/* ---------- Christmas in every room (js/xmas.js; the café has its own) ----------
+   A tree at the front right in front of the record cabinet (a copy of the café tree), with
+   presents that pile up through December and lights that change pattern with a tap. */
+.xmas-room { display: none; }
+.stage[data-holiday~="winter"]:not([data-room="cafe"]):not([data-room="theater"]) .xmas-room { display: block; }
+.pj-patterns { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* Christmas Eve and Christmas morning (data-xmas from js/decor.js): milk and cookies on the
+   sill on the Eve; on the morning crumbs, an empty glass and a thank-you note, full stockings,
+   opened presents under the tree and everyone (the room's own group) in pyjamas. */
+.xmas-cookies, .cookies-gone, .milk-gone, .note-morning, .stocking-fill, .pj { display: none; }
+.stage:is([data-xmas="eve"], [data-xmas="morning"]):not([data-room="cafe"]) .xmas-cookies { display: inline; }
+.stage[data-xmas="morning"] :is(.cookies-gone, .milk-gone, .note-morning, .stocking-fill) { display: inline; }
+.stage[data-xmas="morning"] :is(.cookies-full, .milk, .note-eve) { display: none; }
+.santa-note text { font: 700 3.6px var(--ios-font); fill: #8E2A2C; }
+.stage[data-xmas="morning"]:not([data-room="cafe"]) #people .person:not(.visitor) .pj { display: inline; }
+.stage[data-xmas="morning"]:not([data-room="cafe"]) #people .person:not(.visitor) .sleeve { stroke: var(--pj); }
+.tree-btn {
+  position: absolute; left: 1046px; top: 500px; z-index: 5;
+  width: 180px; height: 300px; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tree-btn:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; border-radius: 12px; }
+.tree-label {
+  position: absolute; left: 1135px; top: 452px; z-index: 34; translate: -50% 0;
+  padding: 5px 12px; border-radius: 999px; background: rgba(21, 19, 43, .78); color: #FFF3D6;
+  font: 700 15px var(--ios-font); white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease;
+}
+.tree-label.shown { opacity: 1; transform: none; }
+.room-present { opacity: 0; transition: opacity .6s ease var(--d, 0s); }
+.room-present.shown { opacity: 1; }
+.opened-pile { display: none; }
+.stage[data-xmas="morning"] .opened-pile { display: inline; }
+.stage[data-xmas="morning"] .present-pile { display: none; }
+#room-tree .star-glow { animation: star-glow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#room-tree .tree-star { transform-box: fill-box; transform-origin: center; }
+#room-tree.star-pop .tree-star { animation: star-pop .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes star-pop { 40% { scale: 1.45; rotate: 18deg; } }
+/* The light patterns (data-pattern on the layer; --i is each bulb's number). */
+#room-tree[data-pattern="twinkle"] .tl { animation: xmas-twinkle 2.6s ease-in-out infinite; }
+#room-tree[data-pattern="twinkle"] .tl.t1 { animation-delay: -.65s; animation-duration: 3.1s; }
+#room-tree[data-pattern="twinkle"] .tl.t2 { animation-delay: -1.3s; animation-duration: 2.2s; }
+#room-tree[data-pattern="twinkle"] .tl.t3 { animation-delay: -1.95s; animation-duration: 3.4s; }
+#room-tree[data-pattern="chase"] .tl { animation: tree-chase 1.8s linear infinite; animation-delay: calc(var(--i) * .09s - 4s); }
+@keyframes tree-chase { 0%, 100% { opacity: .2; } 12% { opacity: 1; } 30% { opacity: .2; } }
+#room-tree[data-pattern="breathe"] .tl { animation: tree-breathe 3.4s ease-in-out infinite; }
+@keyframes tree-breathe { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+#room-tree[data-pattern="flash"] .tl { animation: tree-flash .9s steps(1) infinite; }
+#room-tree[data-pattern="flash"] .tl:is(.t1, .t3) { animation-delay: -.45s; }
+@keyframes tree-flash { 0% { opacity: 1; } 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) {
+  #room-tree :is(.tl, .star-glow, .tree-star) { animation: none !important; }
 }
 
 .barista-arm { transform-box: view-box; transform-origin: 1166px 458px; transition: transform .6s cubic-bezier(.45, .05, .55, .95); }

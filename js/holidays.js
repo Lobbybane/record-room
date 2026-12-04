@@ -101,3 +101,9 @@ export function nextHoliday(date, celebrate) {
   }
   return null;
 }
+
+// Christmas Eve (the 24th), Christmas morning (the 25th) or neither (data-xmas, js/xmas.js).
+export function christmasDay(date) {
+  if (date.getMonth() !== 11) return '';
+  return date.getDate() === 24 ? 'eve' : date.getDate() === 25 ? 'morning' : '';
+}

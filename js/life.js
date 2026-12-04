@@ -14,6 +14,8 @@ export function initPets(stage) {
     pet.addEventListener('click', () => {
       if (pet.classList.contains('pet-cat')) sfx.purr();
       else sfx.thump();
+      // At Christmas the bell on the collar jingles.
+      if (christmas(stage)) setTimeout(() => sfx.bells(2), 120);
       // Restart the heart animation on every click.
       pet.classList.remove('awake');
       void pet.offsetWidth;
@@ -24,6 +26,8 @@ export function initPets(stage) {
   }
   initWandering(stage);
 }
+
+const christmas = (stage) => (stage.dataset.holiday || '').split(' ').includes('winter');
 
 /* ---------- pets that move about ---------- */
 
@@ -165,7 +169,30 @@ function initWandering(stage) {
       dogBusy = false;
     }
   }
-  petMoves = { cat: catStroll, dog: dogTrick };
+  // At Christmas, tapping the cat while it's lying down makes it bat its bauble along the sill.
+  const bauble = stage.querySelector('.cat-bauble');
+  let batting = false;
+  async function batBauble() {
+    if (batting || catBusy || !bauble || getComputedStyle(bauble).display === 'none') return;
+    batting = true;
+    cat.classList.remove('look-left');
+    cat.classList.add('look-right');
+    await sleep(250);
+    const roll = bauble.animate([
+      { transform: 'translateX(0) rotate(0deg)' },
+      { transform: 'translateX(17px) rotate(150deg)', offset: 0.35 },
+      { transform: 'translateX(11px) rotate(95deg)', offset: 0.55 },
+      { transform: 'translateX(2px) rotate(10deg)', offset: 0.85 },
+      { transform: 'translateX(0) rotate(0deg)' },
+    ], { duration: 1500, easing: 'ease-out' });
+    sfx.bells(1);
+    try { await roll.finished; } catch { /* fine */ }
+    await sleep(500);
+    cat.classList.remove('look-right');
+    batting = false;
+  }
+  cat?.addEventListener('click', () => { if (christmas(stage) && !cat.classList.contains('standing')) batBauble(); });
+  petMoves = { cat: catStroll, dog: dogTrick, bauble: batBauble };
 
   // Click the floor and the dog trots over (it stays clear of the card and crate on the right).
   stage.addEventListener('click', async (event) => {

@@ -9,6 +9,8 @@
 // Lively people off: then a few people simply stand on the pavement.
 // Positions are in the old window's pixels (0-512 x 0-322 inside .glass-in).
 
+import { sfx } from './sounds.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const COATS = ['#C8728E', '#5E86B8', '#D9A95E', '#6FA08A', '#9A78C8', '#C8644A', '#4F5E8E', '#E0C9A0', '#7A6A9E', '#B85A6E'];
 const UMBRELLAS = ['#F28DB2', '#6FE3F2', '#FFD34A', '#B79CFF', '#F4ECFF', '#FF8A6E', '#2B2440'];
@@ -163,13 +165,58 @@ function birds(container) {
   }
 }
 
+/* ---------- Santa's sleigh (Christmas nights) ---------- */
+
+// Facing right, about 100 x 34: the sleigh with Santa and his sack, reins, four reindeer
+// (Rudolph in front with his nose) and a trail of glitter.
+const REINDEER = (x, nose) => `<g class="rd" style="animation-delay:${(-x / 90).toFixed(2)}s">`
+  + `<path class="rd-legs" d="M${x - 4} 20 l-2 5 M${x - 2} 20 l1 5 M${x + 3} 20 l-1 5 M${x + 5} 20 l2 4.5" stroke="#5A3A2C" stroke-width="1.1" stroke-linecap="round"/>`
+  + `<ellipse cx="${x}" cy="18" rx="6.5" ry="3.2" fill="#8A5A3C"/>`
+  + `<path d="M${x + 4} 17 q3 -3 4 -7" stroke="#8A5A3C" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
+  + `<ellipse cx="${x + 9.4}" cy="9.6" rx="2.6" ry="1.9" fill="#8A5A3C"/>`
+  + `<path d="M${x + 8} 8 l-1.5 -4 m1 2 l-2 -.5 M${x + 9.5} 8 l1 -4 m-.6 2 l1.8 -.8" stroke="#E0C9A0" stroke-width=".8" stroke-linecap="round" fill="none"/>`
+  + (nose ? `<circle class="rudolph" cx="${x + 12}" cy="10" r="1.4" fill="#FF3B4E"/>` : `<circle cx="${x + 12}" cy="10" r=".8" fill="#3A2420"/>`)
+  + '</g>';
+const SLEIGH = '<g class="sleigh-bob">'
+  + '<g class="glitter"><circle cx="2" cy="22" r=".9"/><circle cx="-6" cy="25" r=".7"/><circle cx="-13" cy="21" r=".6"/><circle cx="-20" cy="26" r=".5"/><circle cx="-27" cy="23" r=".45"/></g>'
+  + '<path d="M30 21 Q50 20 58 17" stroke="#C9A57A" stroke-width=".6" fill="none"/>'
+  + '<path d="M12 12 q-4 -6 4 -7" fill="#7A4A2E"/><ellipse cx="13" cy="13" rx="6" ry="5" fill="#9A6A3E"/>'
+  + '<circle cx="21" cy="9" r="4.2" fill="#D63A4A"/><circle cx="23.6" cy="5" r="2.1" fill="#F6D6C2"/>'
+  + '<path d="M22 6.2 q1.6 3.8 3.6 0 Z" fill="#F4ECFF"/><path d="M21.4 4 L23.6 0.4 L26 3.8 Z" fill="#D63A4A"/><circle cx="23.6" cy=".6" r=".9" fill="#F4ECFF"/>'
+  + '<path d="M6 12 H30 Q34 12 33 17 Q31 21 24 21 H10 Q6 21 6 16 Z" fill="#B32E3B"/>'
+  + '<path d="M6 13.6 H31.6" stroke="#F2C14E" stroke-width=".9"/>'
+  + '<path d="M5 24 H28 Q34 24 35 20" stroke="#F2C14E" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+  + '<path d="M10 21 V24 M24 21 V24" stroke="#F2C14E" stroke-width=".9"/>'
+  + REINDEER(44, false) + REINDEER(60, false) + REINDEER(76, false) + REINDEER(92, true)
+  + '</g>';
+
+const sleighTime = () => christmas() && ['dusk', 'midnight'].includes(stage.dataset.sky)
+  && weather() !== 'storm' && stage.dataset.room !== 'theater';
+
+// Across the sky from low on the left to high on the right, past the moon, with sleigh bells.
+function sleigh(container) {
+  const el = figure(container, 'sleigh', '-30 -2 130 32', 175, 43, SLEIGH);
+  const at = (x, y, tilt) => `translate(${x - 88}px, ${y - 22}px) rotate(${tilt}deg)`;
+  const anim = el.animate([
+    { transform: at(LEFT - 120, 120, -10) },
+    { transform: at(200, 70, -8), offset: 0.4 },
+    { transform: at(410, 46, -5), offset: 0.7 },
+    { transform: at(RIGHT + 120, 16, -6) },
+  ], { duration: 15000, easing: 'linear' });
+  anim.finished.then(() => el.remove(), () => el.remove());
+  sfx.bells(9);
+  setTimeout(() => sfx.bells(6), 5200);
+  // The room notices (js/life-people.js listens).
+  stage.dispatchEvent(new CustomEvent('sleigh'));
+}
+
 /* ---------- running it ---------- */
 
 let timers = [];
-function every(fn, gap) {
+function every(fn, gap, first = gap) {
   const t = { id: 0 };
-  const next = () => { t.id = setTimeout(() => { if (!document.hidden) fn(); next(); }, gap()); };
-  next();
+  const next = (wait) => { t.id = setTimeout(() => { if (!document.hidden) fn(); next(gap()); }, wait); };
+  next(first());
   timers.push(t);
 }
 
@@ -200,16 +247,18 @@ function start() {
   every(() => cityShown() && weather() !== 'snow' && roadTraffic(road), () => rand(14000, 30000) / Math.max(0.3, busyness()));
   every(() => weather() !== 'storm' && (weather() !== 'rain' || Math.random() < 0.35) && stage.dataset.room !== 'theater' && birds(sky),
     () => rand(18000, 40000));
+  // Santa's sleigh on Christmas nights: every few minutes (more often on Christmas Eve).
+  every(() => sleighTime() && sleigh(sky), () => (stage.dataset.xmas === 'eve' ? rand(60000, 110000) : rand(170000, 320000)), () => rand(25000, 55000));
 }
 
 export function initOutside(theStage) {
   stage = theStage;
   let was = '';
   const check = () => {
-    const now = `${stage.dataset.room}|${stage.dataset.lively}|${stage.dataset.weather}|${stage.dataset.sky}`;
+    const now = `${stage.dataset.room}|${stage.dataset.lively}|${stage.dataset.weather}|${stage.dataset.sky}|${stage.dataset.holiday}`;
     if (now !== was) { was = now; start(); }
   };
-  new MutationObserver(check).observe(stage, { attributes: true, attributeFilter: ['data-room', 'data-lively', 'data-weather', 'data-sky'] });
+  new MutationObserver(check).observe(stage, { attributes: true, attributeFilter: ['data-room', 'data-lively', 'data-weather', 'data-sky', 'data-holiday'] });
   check();
 }
 
@@ -218,4 +267,5 @@ export function outsideNow(kind) {
   if (kind === 'walker') walker(document.getElementById('passersby'));
   if (kind === 'traffic') roadTraffic(document.getElementById('road-life'));
   if (kind === 'birds') birds(document.getElementById('birds'));
+  if (kind === 'sleigh') sleigh(document.getElementById('birds'));
 }

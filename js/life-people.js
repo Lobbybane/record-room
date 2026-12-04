@@ -5,7 +5,7 @@
 // `visitor` and `wanders` in js/groups.js). Nothing happens when the room is dozing,
 // with "Nobody" there, with Lively people off, or with reduced motion.
 
-import { personSvg, setHold, walkerDrop, offscreenX } from './people.js';
+import { personSvg, setHold, walkerDrop, offscreenX, holdIn, holdOut, isLapItem } from './people.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const NS = 'http://www.w3.org/2000/svg';
@@ -70,6 +70,15 @@ export function initPeopleLife(theStage) {
   lastVisitor = Date.now() - 50_000; // the first visitor turns up after a little while
   const loop = () => setTimeout(async () => { tick(); loop(); }, rand(6000, 11000));
   loop();
+  // Santa's sleigh flying past (js/outside.js): somebody spots it.
+  stage.addEventListener('sleigh', () => setTimeout(() => {
+    if (!allowed()) return;
+    const el = pick(present());
+    if (!el) return;
+    busy.add(el.dataset.pid);
+    talk(el, dataOf(el), pick(['did you see that?!', 'was that… Santa?!', 'reindeer!! 🦌', 'make a wish!', 'look, the sleigh!', 'he\'s early this year']), 2600)
+      .finally(() => busy.delete(el.dataset.pid));
+  }, rand(1500, 3500)));
   // Blinks, on their own quicker rhythm.
   setInterval(() => {
     if (!allowed()) return;
@@ -113,9 +122,10 @@ function tick() {
   if (g.moments?.length) options.push(['moment', 2.5]);
   if (now - lastSnack > 55_000 && present().some((el) => dataOf(el).wanders)) options.push(['snack', 1.4]);
   if (g.visitor && now - lastVisitor > rand(70_000, 130_000)) options.push(['visitor', 6]);
+  if (christmas() && scene.room !== 'cafe') options.push(['xmas', 2.6]);
   let roll = Math.random() * options.reduce((sum, [, w]) => sum + w, 0);
   const [kind] = options.find(([, w]) => (roll -= w) < 0) || options[0];
-  ({ chat, solo, moment, snack, visitor })[kind]();
+  ({ chat, solo, moment, snack, visitor, xmas })[kind]();
 }
 
 /* ---------- speech bubbles ---------- */
@@ -156,6 +166,17 @@ function contextLines() {
   if (['rain', 'storm'].includes(stage.dataset.weather)) lines.push(['listen to that rain', 'so cozy']);
   if (stage.dataset.weather === 'storm') lines.push(['whoa, thunder!', 'eek']);
   if (stage.dataset.holiday && stage.dataset.holiday !== 'none') lines.push(['happy holidays!', 'you too!']);
+  if (christmas()) {
+    lines.push(...{
+      eve: [['Santa comes tonight!', 'better get to sleep then'], ['did you leave the cookies out?', 'and the milk!'], ['I can\'t sleep, too excited', 'same 😆']],
+      morning: [['merry Christmas!!', 'merry Christmas!'], ['I got socks again', 'cozy though'], ['the cookies are gone!', 'he came!!']],
+    }[stage.dataset.xmas] || [], pick([
+      ['did you finish your shopping?', 'not even close'], ['what do you want for Christmas?', 'snow. lots of snow'],
+      ['is it too early for carols?', 'never'], ['I wrapped everything myself', 'I can tell 😅'],
+      ['cookies after this?', 'obviously'], ["who's hosting this year?", 'not me!'],
+      ['the tree looks so good', 'I did the lights!'], ['ugly sweater party friday?', "I'm ready 😎"],
+    ]));
+  }
   if (stage.dataset.sky === 'midnight') lines.push(['one more episode?', 'always']);
   return lines;
 }
@@ -196,7 +217,7 @@ async function chat() {
 
 // What someone can do depends on what they're holding: a drink gets sipped, a laptop
 // typed on, popcorn eaten. Only empty hands stretch or wave.
-const SOLO_FOR = { mug: 'sip', latte: 'sip', cocoa: 'sip', lemonade: 'sip', togo: 'sip', hot: 'sip', hotlatte: 'sip', iced: 'sip', phone: 'scroll', laptop: 'type', book: 'scroll', popcorn: 'munch' };
+const SOLO_FOR = { mug: 'sip', latte: 'sip', cocoa: 'sip', hotcocoa: 'sip', redcup: 'sip', lemonade: 'sip', togo: 'sip', hot: 'sip', hotlatte: 'sip', iced: 'sip', phone: 'scroll', laptop: 'type', book: 'scroll', popcorn: 'munch' };
 async function solo() {
   if (scene.room === 'cafe') return; // café customers' own moves come from js/cafe.js
   const el = pick(present());
@@ -211,6 +232,96 @@ async function solo() {
   if (action === 'laugh') say(p, pick(['haha', 'lol', 'hehe']), 1600);
   await act(el, action);
   busy.delete(el.dataset.pid);
+}
+
+/* ---------- Christmas moments (any room but the café, which has its own) ---------- */
+
+const christmas = () => (stage.dataset.holiday || '').split(' ').includes('winter');
+const handsFree = (el) => !isLapItem(el.dataset.hold);
+const PAPER = ['#D63A4A', '#2E8A5E', '#4F7FD9', '#8E6CC8', '#F28DB2'];
+
+// Music notes floating up from people's heads (a sing-along).
+function notes(people) {
+  for (const el of people) {
+    const { x, y } = headPoint(dataOf(el));
+    for (let i = 0; i < 3; i++) {
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('class', 'carol-note');
+      t.setAttribute('x', x + rand(-14, 14)); t.setAttribute('y', y - 8);
+      t.textContent = pick(['♪', '♫', '♪']);
+      scene.root.append(t);
+      const a = t.animate([
+        { transform: 'translate(0, 0)', opacity: 0 },
+        { transform: `translate(${rand(-8, 8)}px, -18px)`, opacity: 1, offset: 0.25 },
+        { transform: `translate(${rand(-16, 16)}px, -54px)`, opacity: 0 },
+      ], { duration: rand(2200, 3200), delay: i * 900 + rand(0, 400), easing: 'ease-out', fill: 'backwards' });
+      a.finished.then(() => t.remove(), () => t.remove());
+    }
+  }
+}
+
+const XMAS = {
+  // Two neighbours swap a present: one holds it out, the other takes it and opens it.
+  async gift() {
+    const people = present().filter(handsFree);
+    if (people.length < 2) return XMAS.cocoa();
+    const a = pick(people);
+    const pa = dataOf(a);
+    const near = people.filter((el) => el !== a && Math.abs(dataOf(el).x - pa.x) < 190);
+    if (!near.length) return XMAS.cocoa();
+    const b = pick(near);
+    const pb = dataOf(b);
+    const gen = generation;
+    const [holdA, holdB] = [a.dataset.hold, b.dataset.hold];
+    busy.add(a.dataset.pid); busy.add(b.dataset.pid);
+    const leftOne = pa.x < pb.x ? a : b;
+    if (!(dataOf(leftOne).face === 'right')) leftOne.classList.add('turned');
+    try {
+      const paper = `gift:${pick(PAPER)}`;
+      await holdIn(a, paper);
+      await talk(a, pa, pick(['for you! 🎁', 'merry Christmas!', 'I got you something']), 2200);
+      if (gen !== generation) return;
+      await Promise.all([holdOut(a, holdA), wait(120).then(() => holdIn(b, paper))]);
+      await talk(b, pb, pick(['for me?!', 'aww, thank you!', 'you shouldn\'t have!']), 2000);
+      if (gen !== generation) return;
+      await holdOut(b, 'giftopen');
+      await talk(b, pb, pick(['cozy socks!', 'a scarf!', 'a new record!!', 'a snow globe!', 'hot cocoa mix!', 'a tiny cactus!']), 2200);
+      await Promise.all([act(a, 'laugh'), act(b, 'laugh')]);
+      await wait(900);
+      if (gen === generation) await holdOut(b, holdB);
+    } finally {
+      leftOne.classList.remove('turned');
+      busy.delete(a.dataset.pid); busy.delete(b.dataset.pid);
+    }
+  },
+  // Someone gets a mug of hot cocoa with marshmallows (and keeps it).
+  async cocoa() {
+    const el = pick(present().filter((e) => !e.dataset.hold || /^(mug|hot|hotlatte|cocoa|togo)\b/.test(e.dataset.hold)));
+    if (!el) return;
+    busy.add(el.dataset.pid);
+    try {
+      await holdIn(el, `hotcocoa:${pick(['#F4ECFF', '#D63A4A', '#2E8A5E', '#F2C14E'])}`);
+      await talk(el, dataOf(el), pick(['mmm, cocoa', 'extra marshmallows 😋', 'hot cocoa time']), 2000);
+      await act(el, 'sip');
+    } finally { busy.delete(el.dataset.pid); }
+  },
+  // Everyone sways and sings a carol, with notes floating up.
+  async sing() {
+    const people = present();
+    if (people.length < 2) return XMAS.cocoa();
+    people.forEach((el) => busy.add(el.dataset.pid));
+    const [a, b] = [pick(people), pick(people)];
+    try {
+      notes(people);
+      const sway = Promise.all(people.map((el) => act(el, 'groove')));
+      await talk(a, dataOf(a), pick(['♪ jingle bells… ♪', '♪ deck the halls… ♪', '♪ let it snow… ♪']), 2400);
+      await talk(b === a ? pick(people) : b, dataOf(b), pick(['♪ jingle all the way! ♪', '♪ fa la la la la ♪', '♪ let it snow! ♪']), 2400);
+      await sway;
+    } finally { people.forEach((el) => busy.delete(el.dataset.pid)); }
+  },
+};
+async function xmas() {
+  await pick([XMAS.gift, XMAS.gift, XMAS.cocoa, XMAS.sing])();
 }
 
 /* ---------- each room's own moments ---------- */
@@ -458,5 +569,6 @@ function effect(name, p) {
 /** Plays one kind of event right away (for testing): chat, solo, moment, snack or visitor. */
 export function playEvent(kind, name) {
   if (kind === 'moment' && name) return MOMENTS[name]?.();
-  return ({ chat, solo, moment, snack, visitor })[kind]?.();
+  if (kind === 'xmas' && name) return XMAS[name]?.();
+  return ({ chat, solo, moment, snack, visitor, xmas })[kind]?.();
 }

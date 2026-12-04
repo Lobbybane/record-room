@@ -96,6 +96,11 @@ function torso(style, color, extra = {}) {
     out += `<path d="M-2 -46 L-6 0" stroke="${shade}" stroke-width="2"/>
       <g fill="#E0C068"><circle cx="-8" cy="-34" r="1.6"/><circle cx="-9" cy="-24" r="1.6"/><circle cx="-10" cy="-14" r="1.6"/></g>`;
   }
+  // Christmas morning: pyjamas over whatever they wear (shown by CSS; the pattern is --pj).
+  out += `<g class="pj"><path d="${base}" style="fill: var(--pj)"/>`
+    + '<path d="M-7 -46 L-1 -39 L5 -46" fill="none" stroke="#F4ECFF" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<g fill="#F4ECFF"><circle cx="-1.5" cy="-32" r="1.3"/><circle cx="-2" cy="-22" r="1.3"/><circle cx="-2.5" cy="-12" r="1.3"/></g>'
+    + '<path d="M-1 -39 L-3 0" stroke="#000" stroke-opacity=".15" stroke-width="1"/></g>';
   // An apron over the front of whatever they wear (green for the barista; 'apron:<colour>').
   const apron = (extra.extras || []).find((e) => e.startsWith('apron'));
   if (apron) {
@@ -237,6 +242,18 @@ export function held(item) {
       + '<rect x="-35" y="-32.6" width="14" height="3" rx="1.1" fill="#F4ECFF"/>'
       + '<path d="M-28 -18.4 v2.6 M-29.3 -17.1 h2.6" stroke="#FFFFFF" stroke-width=".7"/>'
       + `${STEAM.replace('class="wisps"', 'class="wisps" transform="translate(0 -3)"')}</g>`;
+    // Christmas: a wrapped present held out in the hand (any paper colour), and the same box
+    // opened, with tissue paper and a little sparkle.
+    case 'gift': {
+      const c = tone || '#D63A4A';
+      return `<g class="gift-held"><rect x="-35" y="-29" width="13" height="11" rx="1" fill="${c}"/>`
+        + '<rect x="-29.6" y="-29" width="2.2" height="11" fill="#F2C14E"/><rect x="-35" y="-24.6" width="13" height="2" fill="#F2C14E"/>'
+        + '<path d="M-28.5 -29 q-4 -4.5 -5 -1 q.5 2 5 1 q4.5 1 5 -1 q-.5 -3.5 -5 1 z" fill="#F2C14E"/></g>';
+    }
+    case 'giftopen': return '<g class="gift-held open">'
+      + '<path d="M-35 -26 h13 l-1.2 9 h-10.6 z" fill="#C9A57A"/><path d="M-34 -25 h11 v1.6 h-11 z" fill="#8C6A48" opacity=".5"/>'
+      + '<path d="M-34 -26 q2 -5 4.5 -1.2 q2 -4.6 4.5 -.2 q1.6 -3.8 3 .6" fill="#FFF1F6" stroke="#F7C8DA" stroke-width=".6"/>'
+      + '<path d="M-27 -36 v3 M-28.5 -34.5 h3 M-22 -33 v2 M-23 -32 h2" stroke="#FFE7A8" stroke-width=".7" stroke-linecap="round"/></g>';
     // An iced coffee: a clear cup, coffee, ice cubes, a straw and a little condensation.
     case 'iced': return '<g class="drink iced">'
       + '<path d="M-34 -31 L-22 -31 L-23.6 -14 L-32.4 -14 Z" fill="#E8DDF5" fill-opacity=".28"/>'
@@ -308,16 +325,16 @@ function arm(color, pose, item, skin, inHand) {
   const [ex, ey] = down ? [-2, -16] : [-4, -18];
   const [hx, hy] = down ? [-4, 0] : [-24, -15];
   const [px, py] = down ? [-4, -2] : [-22, -15];
-  const line = (d, stroke, w) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line = (d, stroke, w, cls = '') => `<path${cls ? ` class="${cls}"` : ''} d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const upper = `M2 -42 L${ex} ${ey}`;
   const fore = `M${ex} ${ey} L${px} ${py}`;
   const pivot = (x, y, cls, body) => `<g transform="translate(${x} ${y})"><g class="${cls}"><g transform="translate(${-x} ${-y})">${body}</g></g></g>`;
   return line(upper, edge, 11)
     + pivot(ex, ey, 'forearm', pivot(hx, hy, 'wrist', inHand)
-      + line(fore, edge, 11) + line(fore, color, 8)
+      + line(fore, edge, 11) + line(fore, color, 8, 'sleeve')
       + `<circle cx="${hx}" cy="${hy}" r="4" fill="${skin}"/>`
       + '<circle class="kernel-hand" cx="-25" cy="-19" r="2.6" fill="#FFF3C4"/>')
-    + line(upper, color, 8);
+    + line(upper, color, 8, 'sleeve');
 }
 
 const scarf = (c) => `<path d="M-10 -50 Q2 -42 12 -50 L13 -44 Q2 -36 -11 -44 Z" fill="${c}"/><path d="M-6 -44 L-10 -24 L-3 -23 L0 -42 Z" fill="${tint(c, -0.15)}"/>`;
@@ -357,7 +374,7 @@ export function personSvg(p, i, extraClass = '') {
   const fx = `<g class="zz"><text x="10" y="-92">z</text><text x="20" y="-104">z</text></g>`
     + (p.core && i === 0 ? '<g class="huh"><circle cx="8" cy="-104" r="11" fill="#F4ECFF"/><text x="8" y="-99" text-anchor="middle">?</text></g>' : '');
   const s = p.s || 1.5;
-  return `<g class="${classes}" data-pid="${pid}" data-y="${p.z ?? p.y}" data-hold="${p.hold || ''}" data-face="${p.face || 'left'}" transform="translate(${p.x} ${p.y}) scale(${p.face === 'right' ? -s : s} ${s})" style="--d: ${((i * 0.23) % 0.8).toFixed(2)}s">
+  return `<g class="${classes}" data-pid="${pid}" data-y="${p.z ?? p.y}" data-hold="${p.hold || ''}" data-face="${p.face || 'left'}" transform="translate(${p.x} ${p.y}) scale(${p.face === 'right' ? -s : s} ${s})" style="--d: ${((i * 0.23) % 0.8).toFixed(2)}s; --pj: url(#pj-${pid % 4})">
     ${legs(pose, p.legs || '#3B3F78', p.shoes)}${skirt(topStyle, topColor, pose)}${upper}${fx}</g>`;
 }
 

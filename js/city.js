@@ -78,9 +78,27 @@ export function buildCity(container, sky) {
     far.append(svg('rect', { x: (rnd() * 590 - 30).toFixed(1), y: (168 + rnd() * 90).toFixed(1), width: 1.6, height: 2, class: 'far-light' }));
   }
   root.append(far);
+  // At Christmas (CSS shows it): a big lit tree in a square, rising above the low roof
+  // between the tall towers, behind everything else in the city.
+  const plaza = svg('g', { class: 'city-tree' });
+  for (const [top, bottom, half] of [[150, 196, 16], [136, 176, 12.5], [122, 156, 9]]) {
+    plaza.append(svg('path', { d: `M212 ${top} L${212 + half} ${bottom} H${212 - half} Z`, fill: '#1F4A3E' }));
+  }
+  const lightColours = ['#FF5A6E', '#FFD34A', '#7EF2B8', '#6FB8FF', '#FF9BD2'];
+  for (let i = 0; i < 16; i++) {
+    const t = 0.15 + (i / 16) * 0.85;
+    const y = 124 + t * 70;
+    const half = 3 + t * 13;
+    const x = 212 + (((i * 7) % 11) / 10 - 0.5) * 2 * half * 0.8;
+    plaza.append(svg('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 1, fill: lightColours[i % 5], class: `ct c${i % 3}` }));
+  }
+  plaza.append(svg('path', { d: 'M212 115.5 l1.4 3.6 3.8 .2 -3 2.4 1 3.7 -3.2 -2.1 -3.2 2.1 1 -3.7 -3 -2.4 3.8 -.2 z', fill: '#FFD34A', class: 'ct-star' }));
+  root.append(plaza);
+
   const buildings = svg('g', { class: 'buildings' });
   const roofs = svg('g', { class: 'roofs' });
   const windows = svg('g', { class: 'windows' });
+  const snow = svg('g', { class: 'roof-snow' });
 
   for (const b of BUILDINGS) {
     const height = 322 - b.top;
@@ -90,6 +108,8 @@ export function buildCity(container, sky) {
     buildings.append(svg('rect', { x: b.x - 1, y: b.top, width: b.w + 2, height: 3, class: 'cornice' }));
 
     addRoof(roofs, b);
+    // Snow on the roof (shown at Christmas and when it snows).
+    snow.append(svg('path', { d: `M${b.x - 1.5} ${b.top + 1.2} Q${b.x - 1.5} ${b.top - 2.4} ${b.x + 2} ${b.top - 2.4} H${b.x + b.w - 2} Q${b.x + b.w + 1.5} ${b.top - 2.4} ${b.x + b.w + 1.5} ${b.top + 1.2} Q${b.x + b.w * 0.7} ${b.top + 0.4} ${b.x + b.w * 0.55} ${b.top + 2.6} Q${b.x + b.w * 0.35} ${b.top + 0.6} ${b.x - 1.5} ${b.top + 1.2} Z` }));
 
     // Windows, skipping anywhere a sign is mounted.
     const rows = b.windows === 'bands' ? 11 : 13;
@@ -113,7 +133,7 @@ export function buildCity(container, sky) {
   const signLayer = svg('g', { class: 'signs' });
   for (const s of signs) signLayer.append(drawSign(s));
 
-  root.append(buildings, windows, roofs, signLayer);
+  root.append(buildings, windows, roofs, snow, signLayer);
   container.replaceChildren(root);
 }
 

@@ -20,6 +20,7 @@ import { initOutside } from './outside.js';
 import { drawAudience, initTheater } from './theater.js';
 import { initParallax, setParallax } from './parallax.js';
 import { updateAwake } from './awake.js';
+import { initXmas } from './xmas.js';
 import { STATIONS, CHRISTMAS, stationFor, nextStation, stationsPage, showingFor, nextShowing, allShowings, showingsPage } from './radio.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -306,11 +307,14 @@ function buildLights() {
 let drawnPeople = '';
 let fittedFor = '';
 let drawnAudience = '';
+// Christmas in every room: the tree, presents by the day, Eve and morning (js/xmas.js).
+const xmas = initXmas(stage);
 const decor = initDecor(stage, {
   onSky: buildCity,
   custom: { ...lookPages(() => decor), keys: keysPage, menu: menuPage, you: youPage(() => decor), sleep: sleepPage, stations: stationsPage(() => decor), showings: showingsPage(() => decor) },
   onApply: (d) => {
     setSoundEnabled(d.sound === 'on');
+    xmas.update({ preview: d.holiday !== 'auto' });
     setParallax(d.parallax === 'on', { fromTap: Boolean(window.event && window.event.isTrusted) });
     updateAwake({ mode: d.awake });
     // Room sounds: the sliders, plus the room's own sounds when "Match the room" is on.

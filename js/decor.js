@@ -1,7 +1,7 @@
 // Decorating the room: time of day, weather, neon sign, pets and who's in the room.
 // Choices are saved in this browser and applied as data attributes and CSS variables on the stage.
 
-import { HOLIDAYS, HAT_FOR, holidaysForDate, hanukkahNight, nextHoliday } from './holidays.js';
+import { HOLIDAYS, HAT_FOR, holidaysForDate, hanukkahNight, nextHoliday, christmasDay } from './holidays.js';
 import { createPanel } from './panel.js';
 import { confirmDialog } from './ui.js';
 import { YOU_OPTIONS, YOU_DEFAULTS } from './you.js';
@@ -76,6 +76,8 @@ export const OPTIONS = {
       auto: 'By date',
       off: 'Off',
       ...Object.fromEntries(Object.entries(HOLIDAYS).map(([key, name]) => [key, `Preview: ${name}`])),
+      xmaseve: 'Preview: Christmas Eve',
+      xmasday: 'Preview: Christmas morning',
     },
   },
   celebrate: {
@@ -455,9 +457,13 @@ export function initDecor(stage, { onSky, onApply = () => {}, custom = {} }) {
 // Holiday decorations on the stage: which holidays, the hat, the menorah's candles, and the panel's note.
 function applyHolidays(stage, decor) {
   const now = new Date();
+  const xmasPreview = { xmaseve: 'eve', xmasday: 'morning' }[decor.holiday];
   const holidays = decor.holiday === 'auto' ? holidaysForDate(now, decor.celebrate)
-    : decor.holiday === 'off' ? [] : [decor.holiday];
+    : decor.holiday === 'off' ? [] : xmasPreview ? ['winter'] : [decor.holiday];
   stage.dataset.holiday = holidays.length ? holidays.join(' ') : 'none';
+  // Christmas Eve and Christmas morning (js/xmas.js): by date, or previewed.
+  stage.dataset.xmas = !holidays.includes('winter') ? 'none'
+    : xmasPreview || (decor.holiday === 'auto' && christmasDay(now)) || 'season';
   const hatHoliday = holidays.find((h) => HAT_FOR[h]);
   stage.dataset.hat = decor.hats === 'on' && hatHoliday ? hatHoliday : 'none';
 
