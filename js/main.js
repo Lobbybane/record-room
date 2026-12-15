@@ -7,7 +7,7 @@ import { menuPage, renderMenu } from './cafemenu.js';
 import { youPage, youLook } from './you.js';
 import { sfx, setSoundEnabled, initThunder, setAmbience } from './sounds.js';
 import { confirmDialog, actionSheet } from './ui.js';
-import { sleepPage, initSleepTimer, onSleepChange, sleepMinutesLeft, setSleepTimer } from './sleep.js';
+import { sleepPage, initSleepTimer, onSleepChange, sleepLeftText, setSleepTimer } from './sleep.js';
 import { initPets, initLamp, initCityLife, initFishTank, buildWeather } from './life.js';
 import { buildCity as drawCity, relightCity } from './city.js';
 import { initWeather } from './weather.js';
@@ -1001,11 +1001,11 @@ $('#deck-btn').addEventListener('click', async () => {
   const actions = [{ label: 'Put It Back', value: 'back' }];
   if (upNext.length) actions.push({ label: `Skip to “${upNext[0].title}”`, value: 'skip' });
   actions.push({ label: 'Remove from Crate', value: 'remove', destructive: true });
-  const minutes = sleepMinutesLeft();
+  const sleepLeft = sleepLeftText();
   const message = [
     record.artist,
     upNext.length > 1 ? `${upNext.length} records up next` : '',
-    minutes ? `Sleep timer: ${minutes} min left` : '',
+    sleepLeft ? `Sleep timer: ${sleepLeft}` : '',
   ].filter(Boolean).join(' · ');
   const choice = await actionSheet({ title: record.title, message, actions });
   if (busy || current !== ref) return;

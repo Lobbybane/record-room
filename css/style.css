@@ -1502,6 +1502,10 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .ios-delete:hover { background: rgba(255, 105, 97, .26); }
 .ios-select { flex: 1 1 auto; min-width: 0; height: 44px; border: 0; background: none; color: var(--ios-secondary); font: 400 17px var(--ios-font); text-align: right; text-align-last: right; cursor: pointer; }
 .ios-select option { color: #000; }
+/* The sleep timer's own length (hours and minutes) and clock time. */
+.sleep-pickers .ios-select { flex: 0 0 auto; width: auto; margin-left: 14px; color: #FFFFFF; }
+.sleep-pickers .ios-label { flex: 1 1 auto; }
+.ios-field input.sleep-time { color-scheme: dark; cursor: pointer; }
 
 /* Presets: two-colour swatches */
 .look-swatch { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3); }
