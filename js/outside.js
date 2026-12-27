@@ -83,7 +83,7 @@ function busyness() {
 
 /* ---------- people walking by ---------- */
 
-function walker(container) {
+function walker(container, gust = false) {
   const right = Math.random() < 0.5;
   const storm = weather() === 'storm';
   const look = { bag: Math.random() < 0.3, dog: !storm && Math.random() < 0.12 };
@@ -101,6 +101,16 @@ function walker(container) {
   const at = (x) => `translate(${x - 18}px, ${feet - 30}px) scale(${size})`;
   const anim = el.animate([{ transform: at(from) }, { transform: at(to) }], { duration: (Math.abs(to - from) / pace) * 1000, easing: 'linear' });
   anim.finished.then(() => el.remove(), () => el.remove());
+  if (storm && (gust || Math.random() < 0.35)) setTimeout(() => blowOut(el, anim), gust ? 2500 : rand(0.25, 0.7) * (Math.abs(to - from) / pace) * 1000);
+}
+
+// A gust turns someone's umbrella inside out; they stop, wrestle it back, and hurry on.
+function blowOut(el, anim) {
+  if (!el.isConnected) return;
+  el.classList.add('blown');
+  setTimeout(() => { anim.pause(); el.classList.remove('walking'); }, 500);
+  setTimeout(() => { el.classList.add('fixing'); }, 2300);
+  setTimeout(() => { el.classList.remove('blown', 'fixing'); el.classList.add('walking'); anim.play(); }, 3300);
 }
 
 // A cyclist with a little front light, or the night bus, along the road.
@@ -163,6 +173,49 @@ function birds(container) {
     anim.finished.then(() => el.remove(), () => el.remove());
     flock.push(el);
   }
+}
+
+/* ---------- a hot-air balloon by day, a cat on the roofs ---------- */
+
+const BALLOONS = [['#F28DB2', '#FFE3EF'], ['#FFB38A', '#FFF0DC'], ['#8E7CD8', '#F4ECFF'], ['#6FC3C8', '#FFF6D8']];
+function balloon(container) {
+  const right = Math.random() < 0.5;
+  const [a, b] = pick(BALLOONS);
+  const size = rand(0.7, 1.05);
+  const el = figure(container, 'balloon', '-16 -22 32 48', 32, 48,
+    `<g class="balloon-sway"><path d="M0 -20 C11 -20 15 -11 14 -4 C13 4 6 10 4 13 H-4 C-6 10 -13 4 -14 -4 C-15 -11 -11 -20 0 -20 Z" fill="${a}"/>`
+    + `<path d="M0 -20 C5 -20 6.4 -11 6 -4 C5.6 4 3 10 2 13 H-2 C-3 10 -5.6 4 -6 -4 C-6.4 -11 -5 -20 0 -20 Z" fill="${b}"/>`
+    + '<path d="M-3.6 13 L-2.6 18 M3.6 13 L2.6 18" stroke="#5A3A2C" stroke-width=".6"/><path class="burner" d="M0 17 q-1.6 -2 0 -4.6 q1.6 2.6 0 4.6 Z" fill="#FFD34A"/>'
+    + '<rect x="-3.2" y="18" width="6.4" height="4.6" rx="1" fill="#8A5A3C"/><circle cx="-1.2" cy="17.4" r="1" fill="#3A2A3A"/><circle cx="1.4" cy="17.2" r="1" fill="#6E3A2A"/></g>');
+  const [from, to] = right ? [LEFT - 20, RIGHT + 20] : [RIGHT + 20, LEFT - 20];
+  const y = rand(6, 40);
+  const at = (x, dy) => `translate(${x - 16}px, ${y + dy - 22}px) scale(${size})`;
+  const xs = [0, 0.25, 0.5, 0.75, 1];
+  const anim = el.animate(xs.map((t, i) => ({ transform: at(from + (to - from) * t, [10, -4, 5, -9, -2][i]), easing: 'linear' })), { duration: rand(56000, 72000) });
+  anim.finished.then(() => el.remove(), () => el.remove());
+}
+
+// A cat steps out from behind the box on the low roof, strolls along the edge, sits and
+// watches the street for a bit, and strolls back.
+function roofCat(container) {
+  if (container.querySelector('.roof-cat')) return;
+  const el = figure(container, 'roof-cat', '-9 -12 18 13', 18, 13,
+    '<g class="rc-walk"><path class="rc-tail" d="M5 -5 Q9 -6 8 -11" fill="none" stroke="#15132B" stroke-width="1.3" stroke-linecap="round"/><path class="rc-a" d="M-3 -4 V0 M3.6 -4 V0" stroke="#15132B" stroke-width="1.2" stroke-linecap="round"/><path class="rc-b" d="M-1.6 -4 V0 M5 -4 V0" stroke="#15132B" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="1" cy="-5" rx="5" ry="2.3" fill="#15132B"/><path d="M-7 -6 a2.3 2.3 0 1 0 4.4 0 l.2 -2.8 l-1.6 1.2 h-1.2 l-1.6 -1.2 Z" fill="#15132B"/></g>'
+    + '<g class="rc-sit"><path class="rc-tail2" d="M3 -.8 Q8 0 8.4 -3.6" fill="none" stroke="#15132B" stroke-width="1.3" stroke-linecap="round"/><path d="M-3 0 Q-3 -7 0 -7.6 Q4.6 -6 4 0 Z" fill="#15132B"/><path d="M-3.4 -8 a2.4 2.4 0 1 0 4.6 0 l.3 -3 l-1.7 1.3 h-1.2 l-1.7 -1.3 Z" fill="#15132B"/><circle cx="-2" cy="-7.6" r=".4" fill="#FFE7A8"/><circle cx="-.2" cy="-7.6" r=".4" fill="#FFE7A8"/></g>');
+  // The low roof between the towers (js/city.js); the moving city is drawn a touch bigger.
+  const roof = document.getElementById('glass').classList.contains('parallax') ? 200 : 194;
+  const at = (x, f) => `translate(${x - 9}px, ${roof - 12}px) scaleX(${f})`;
+  const go = (a, b, f) => { el.classList.remove('sitting'); return el.animate([{ transform: at(a, f) }, { transform: at(b, f) }], { duration: (Math.abs(b - a) / 9) * 1000, fill: 'forwards', easing: 'cubic-bezier(.3, .1, .7, .9)' }).finished; };
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => {
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
+    await go(226, 203, 1);
+    el.classList.add('sitting');
+    await pause(rand(6000, 11000));
+    await go(203, 226, -1);
+    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }).finished;
+    el.remove();
+  })().catch(() => el.remove());
 }
 
 /* ---------- Santa's sleigh (Christmas nights) ---------- */
@@ -247,6 +300,10 @@ function start() {
   every(() => cityShown() && weather() !== 'snow' && roadTraffic(road), () => rand(14000, 30000) / Math.max(0.3, busyness()));
   every(() => weather() !== 'storm' && (weather() !== 'rain' || Math.random() < 0.35) && stage.dataset.room !== 'theater' && birds(sky),
     () => rand(18000, 40000));
+  // By day in calm weather, a hot-air balloon drifts over; in the city a cat walks the low roof.
+  every(() => ['sunrise', 'golden'].includes(stage.dataset.sky) && weather() === 'clear' && stage.dataset.room !== 'theater' && balloon(sky),
+    () => rand(110000, 200000), () => rand(9000, 30000));
+  every(() => cityShown() && weather() !== 'storm' && roofCat(street), () => rand(70000, 150000), () => rand(18000, 45000));
   // Santa's sleigh on Christmas nights: every few minutes (more often on Christmas Eve).
   every(() => sleighTime() && sleigh(sky), () => (stage.dataset.xmas === 'eve' ? rand(60000, 110000) : rand(170000, 320000)), () => rand(25000, 55000));
 }
@@ -267,5 +324,8 @@ export function outsideNow(kind) {
   if (kind === 'walker') walker(document.getElementById('passersby'));
   if (kind === 'traffic') roadTraffic(document.getElementById('road-life'));
   if (kind === 'birds') birds(document.getElementById('birds'));
+  if (kind === 'balloon') balloon(document.getElementById('birds'));
+  if (kind === 'roofcat') roofCat(document.getElementById('passersby'));
+  if (kind === 'gust') walker(document.getElementById('passersby'), true);
   if (kind === 'sleigh') sleigh(document.getElementById('birds'));
 }

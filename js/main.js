@@ -499,6 +499,8 @@ const player = createPlayer('yt-player', {
     if (state === 1) {
       asleep = false;
       if (phase !== 'playing') upgradeCover(current);
+      // A new record starts (not one coming back from a pause): the room cheers and dances.
+      if (!['playing', 'paused'].includes(phase)) stage.dispatchEvent(new CustomEvent('recordstart'));
       phase = 'playing';
       setDeck({ spinning: true, needle: true });
       $('#tv-idle').hidden = true;
