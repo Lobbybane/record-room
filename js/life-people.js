@@ -85,7 +85,7 @@ export function initPeopleLife(theStage) {
     const el = pick(present());
     if (!el) return;
     el.classList.add('blink');
-    setTimeout(() => el.classList.remove('blink'), 170);
+    setTimeout(() => el.classList.remove('blink'), 150);
   }, 1400);
 }
 

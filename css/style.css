@@ -359,13 +359,20 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
 @keyframes bubble-up { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(3px, -50px); opacity: 0; } }
 .fish-lane { position: absolute; left: 4px; transition: top 1s ease; }
 .l1 { top: 14px; } .l2 { top: 30px; } .l3 { top: 22px; }
+.fish-lane { animation: fish-drift 3.1s ease-in-out infinite alternate; }
+.l2 { animation-duration: 4.3s; } .l3 { animation-duration: 2.5s; }
+@keyframes fish-drift { from { translate: 0 -2px; } to { translate: 0 2.5px; } }
 .fish { display: block; animation: swim 9s ease-in-out infinite; }
-.fish svg { display: block; animation: face 9s steps(1) infinite; }
+/* Turning round: the fish narrows as it swings about at each end of its swim. */
+.fish svg { display: block; overflow: visible; animation: face 9s ease-in-out infinite; }
+.fish polygon { transform-box: fill-box; transform-origin: 0 50%; animation: tail-flick .5s ease-in-out infinite alternate; }
+.l2 polygon { animation-duration: .7s; } .l3 polygon { animation-duration: .38s; }
+@keyframes tail-flick { from { transform: scaleX(1); } to { transform: scaleX(.62); } }
 .l2 .fish, .l2 .fish svg { animation-duration: 12s; animation-delay: -5s; }
 .l3 .fish, .l3 .fish svg { animation-duration: 7s; animation-delay: -2s; }
 .l3 svg { width: 15px; height: 9px; }
-@keyframes swim { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(40px, 3px); } 50% { transform: translate(84px, 0); } 75% { transform: translate(40px, -3px); } }
-@keyframes face { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
+@keyframes swim { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(84px); } }
+@keyframes face { 0%, 100% { transform: scaleX(0); } 5%, 45% { transform: scaleX(-1); } 55%, 95% { transform: scaleX(1); } }
 .food { position: absolute; inset: 0; display: none; }
 .food i { position: absolute; top: 2px; width: 3px; height: 2px; border-radius: 1px; background: #FFD38A; animation: sink 4s ease-in forwards; }
 .food i:nth-child(1) { left: 30px; } .food i:nth-child(2) { left: 46px; animation-delay: .2s; } .food i:nth-child(3) { left: 58px; animation-delay: .1s; }
@@ -894,9 +901,7 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
   background: conic-gradient(from 20deg, #1B1B3A 0 30%, #34346A 30% 37%, #1B1B3A 37% 80%, #34346A 80% 87%, #1B1B3A 87% 100%);
   box-shadow: 0 6px 16px rgba(10, 8, 25, .5);
 }
-.vinyl.spinning { animation: spin 1.8s linear infinite; }
-.vinyl.spinning.paused { animation-play-state: paused; }
-@keyframes spin { to { transform: rotate(360deg); } }
+/* (The record's spin is a Web Animation in js/main.js, so it can speed up and wind down.) */
 .groove { position: absolute; border-radius: 50%; border: 2px solid #3F3F78; }
 .groove.g1 { left: 12px; top: 12px; width: 72px; height: 72px; }
 .groove.g2 { left: 22px; top: 22px; width: 52px; height: 52px; }
@@ -917,6 +922,9 @@ html:not(.booting) .boot { opacity: 0; visibility: hidden; pointer-events: none;
   transition: transform 1s ease;
 }
 .stage.needle-down .tonearm { transform: rotate(0deg); }
+/* The needle rides the groove: a hair's breadth of sway while the record turns. */
+.stage.platter-on.needle-down .tonearm { animation: groove-ride 3.6s ease-in-out infinite; }
+@keyframes groove-ride { 0%, 100% { rotate: 0deg; } 30% { rotate: .35deg; } 65% { rotate: -.25deg; } }
 
 /* ---------- TV ---------- */
 .tv-set { position: absolute; left: 0; top: 0; width: 0; height: 0; }
@@ -1081,7 +1089,7 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .stage[data-view="window"] .grain { background-size: calc(200px * var(--ctl, 1)) calc(200px * var(--ctl, 1)); } /* same grain as in the room */
 /* Looking out, everything in the room that isn't around the window is hidden: it's off screen
    anyway, and drawn close up it would use far too much memory on a phone. */
-.stage[data-view="window"]:not(.zooming) > :not(.wall, .curtain-rod, .curtain, .window-frame, .glass, .mullion, .lights-wire, #lights, .holiday-garland, .holiday-window, .sill, .snow-cap, .shells, .holiday-sill, .cafe-bar, .pumpkin-glow, .pumpkin, .sill-plant, .xmas-tree-layer, .pet-cat, .room-controls, .tv-set, .window-glow, .storm-flash, .room-dim, .vignette, .grain, .luggage-rack, .greenhouse-plants, .treehouse-vines, .ghost, .love-hearts, .cat-bauble, #candles, #np-status) { visibility: hidden; }
+.stage[data-view="window"]:not(.zooming) > :not(.wall, .curtain-rod, .curtain, .window-frame, .glass, .mullion, .lights-wire, #lights, .holiday-garland, .holiday-window, .sill, .snow-cap, .shells, .holiday-sill, .cafe-bar, .pumpkin-glow, .pumpkin, .sill-plant, .xmas-tree-layer, .pet-cat, .room-controls, .tv-set, .window-glow, .storm-flash, .room-dim, .vignette, .grain, .luggage-rack, .greenhouse-plants, .treehouse-vines, .ghost, .love-hearts, .cat-bauble, .room-dip, #candles, #np-status) { visibility: hidden; }
 .stage.zooming .room-controls { opacity: 0; pointer-events: none; transition-duration: .15s; }
 .stage[data-view="window"]:not([data-layout="phone"]) .tv-set { z-index: 30; transform: var(--tv-t); transform-origin: 0 0; }
 .stage[data-view="window"] .tv-antenna { display: none; }
@@ -1093,6 +1101,11 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 /* ---------- overlays ---------- */
 .window-glow { position: absolute; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(ellipse 600px 420px at 640px 236px, var(--glow), transparent 70%); }
 .full-screen { position: absolute; left: var(--fx); top: var(--fy); width: var(--fw); height: var(--fh); }
+/* Changing rooms: the lights dip while js/decor.js swaps the room (never over the TV, which
+   must stay visible; the corner buttons stay lit too). */
+.room-dip { z-index: 25; pointer-events: none; background: #0D0A1E; opacity: 0; visibility: hidden; transition: opacity .55s ease-out, visibility 0s .55s; }
+.stage.room-dark .room-dip { opacity: 1; visibility: visible; transition: opacity .26s ease-in, visibility 0s; }
+.stage.room-changing .tv-set { z-index: 30; }
 .vignette { z-index: 21; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(10, 8, 25, .55) 100%); }
 /* Film grain: one small seamless noise tile (the same turbulence filter, stitched), repeated.
    A full-screen filter cost phones far more memory. */
@@ -1168,10 +1181,10 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
   .fall-item, .firefly { animation: none; top: var(--y); }
   .bat, .bat path, .pumpkin-glow, .love-hearts span { animation: none; }
   .firework { animation: none; opacity: .8; }
-  .weed, .tank-bubble, .fish, .fish svg { animation: none; }
+  .weed, .tank-bubble, .fish, .fish svg, .fish polygon, .fish-lane { animation: none; }
   .l1 .fish { transform: translateX(16px); } .l2 .fish { transform: translateX(72px); } .l3 .fish { transform: translateX(44px); }
   .tv-fx span, .person .zz, .person .huh { animation: none !important; }
-  .vinyl.spinning, .fairy, .neon-sign, .train, .lightning, .storm-flash, .shooting-star, .decor-panel[open], .pet.awake .pet-heart, .pet-body, .pet.awake .pet-tail { animation: none; }
+  .stage.platter-on .tonearm, .fairy, .neon-sign, .train, .lightning, .storm-flash, .shooting-star, .decor-panel[open], .pet.awake .pet-heart, .pet-body, .pet.awake .pet-tail { animation: none; }
   .tonearm, .sleeve, .crate-sleeve { transition: none; }
   .crate-cover.flip-next, .crate-cover.flip-prev { animation: none; }
 }
@@ -1730,22 +1743,26 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .machine-steam, .cup-steam { opacity: .5; animation: steam-rise 2.6s ease-out infinite; }
 .cup-steam { animation-delay: -1.2s; }
 @keyframes steam-rise { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .55; } 100% { transform: translateY(-10px); opacity: 0; } }
-.pour { animation: pour 6s steps(1) infinite; }
-@keyframes pour { 0%, 40% { opacity: 1; } 41%, 100% { opacity: 0; } }
+.pour { animation: pour 6s ease-in-out infinite; }
+@keyframes pour { 0%, 100% { opacity: 0; } 5%, 38% { opacity: 1; } 45%, 95% { opacity: 0; } }
 .cafe-chalk { font: 600 9px 'Nunito', sans-serif; fill: rgba(244, 240, 230, .85); }
 .cafe-chalk.small { font-size: 9px; }
 .cafe-chalk.tiny { font-size: 6px; fill: #2A2440; }
 
 .laptop-light { fill: rgba(150, 190, 255, .2); animation: screen-flicker 5s ease-in-out infinite; }
 @keyframes screen-flicker { 50% { opacity: .7; } }
-.typist { transform-box: view-box; transform-origin: 495px 476px; animation: typing .45s steps(2) infinite; }
+.typist { transform-box: view-box; transform-origin: 495px 476px; animation: typing .5s ease-in-out infinite; }
 @keyframes typing { 50% { transform: translateY(-.8px); } }
 .typist-head { transform-box: view-box; transform-origin: 495px 368px; animation: nod 4s ease-in-out infinite; }
 @keyframes nod { 50% { transform: rotate(4deg); } }
-.sipper .arm-up { opacity: 0; animation: sip 11s steps(1) infinite; }
-.sipper .arm-down { animation: sip-down 11s steps(1) infinite; }
-@keyframes sip { 0%, 64% { opacity: 0; } 65%, 82% { opacity: 1; } 83%, 100% { opacity: 0; } }
-@keyframes sip-down { 0%, 64% { opacity: 1; } 65%, 82% { opacity: 0; } 83%, 100% { opacity: 1; } }
+/* Seen from behind, the forearm folds up past the elbow (it foreshortens, then points up)
+   while the mug travels from the bar to her mouth, tips, and goes back down. */
+.bar-forearm { transform-box: view-box; transform-origin: 682px 382px; animation: bar-forearm 11s cubic-bezier(.45, .05, .55, .95) infinite; }
+@keyframes bar-forearm { 0%, 58%, 86%, 100% { transform: rotate(0deg) scaleY(1); } 66%, 78% { transform: rotate(-28deg) scaleY(-1); } }
+.bar-mug { transform-box: view-box; transform-origin: 683px 403px; animation: bar-mug 11s cubic-bezier(.45, .05, .55, .95) infinite; }
+@keyframes bar-mug { 0%, 58%, 86%, 100% { transform: none; } 66%, 78% { transform: translate(-11px, -41px); } 71%, 74% { transform: translate(-12px, -42px) rotate(-24deg); } }
+.cafe-bar .cup-steam { animation: bar-steam 11s linear infinite; }
+@keyframes bar-steam { 0%, 56%, 90%, 100% { opacity: 1; } 60%, 84% { opacity: 0; } }
 
 /* The barista's arms bend at the elbow (pivots set in index.html). */
 .barista :is(.b-arm-l, .b-fore-l, .b-fore-r) { transform-box: view-box; transform-origin: 0 0; transition: transform .6s cubic-bezier(.45, .05, .55, .95); }
@@ -1799,7 +1816,7 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .cafe-back.b-dip .barista { --by: 16px; transition-duration: .5s; }
 /* Talking (taking an order). */
 .cafe-back.b-talk .b-mouth { display: none; }
-.cafe-back.b-talk .b-mouth-open { display: inline; animation: talk-open .3s steps(1) infinite; }
+.cafe-back.b-talk .b-mouth-open { display: inline; transform-box: fill-box; transform-origin: 50% 30%; animation: talk-open .72s ease-in-out infinite; }
 /* The drink being made appears on the counter; an iced coffee fills up. */
 .bar-cup { opacity: 0; transition: opacity .35s ease; }
 .cafe-back.b-hot .bar-cup.hot, .cafe-back.b-iced .bar-cup.iced { opacity: 1; }
@@ -1827,7 +1844,7 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .menu-board li span:first-child::after { content: ' ..............................'; opacity: .45; }
 
 @media (prefers-reduced-motion: reduce) {
-  .barista-arm, .barista-head, .machine-steam, .cup-steam, .pour, .laptop-light, .typist, .typist-head, .sipper .arm-up, .sipper .arm-down, .phone-glow { animation: none; }
+  .barista-arm, .barista-head, .machine-steam, .cup-steam, .pour, .laptop-light, .typist, .typist-head, .bar-mug, .bar-forearm, .sipper .arm-down, .phone-glow { animation: none; }
   .drink.hot .st, .bar-cup .st, .pickup-cup .st { animation: none; opacity: .45; }
   .vent-steam .puff { animation: none; opacity: .2; }
   .clouds g { animation: none !important; }
@@ -1853,6 +1870,17 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 /* The fold line across the flip digits. */
 .clock-face::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 1px; background: rgba(0, 0, 0, .55); }
 .clock-time { font: 700 20px/1 'M PLUS Rounded 1c', var(--ios-font); color: #FFE7B8; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.clock-time { display: flex; perspective: 90px; }
+.clock-time .digit { position: relative; display: block; width: 14px; text-align: center; letter-spacing: 0; }
+.clock-time .colon { width: 7px; text-align: center; letter-spacing: 0; }
+/* The flip: the old top half folds down, then the new bottom half swings into place. */
+.flap { position: absolute; inset: -2px 0; padding: 2px 0; font-style: normal; background: linear-gradient(#2C244D, #211C41); backface-visibility: hidden; }
+.flap.old-bottom { clip-path: inset(50% 0 0 0); animation: flap-gone .36s step-end both; }
+.flap.old-top { clip-path: inset(0 0 50% 0); animation: flap-fall .18s ease-in both; }
+.flap.new-bottom { clip-path: inset(50% 0 0 0); animation: flap-land .2s .17s cubic-bezier(.3, 1.5, .6, 1) both; }
+@keyframes flap-gone { to { visibility: hidden; } }
+@keyframes flap-fall { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
+@keyframes flap-land { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
 .clock-label { font: 700 9px var(--ios-font); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
 .study-clock[data-mode="focus"] .clock-time { color: #F7A9C8; text-shadow: 0 0 8px rgba(247, 169, 200, .6); }
 .study-clock[data-mode="break"] .clock-time { color: #9FE0C8; text-shadow: 0 0 8px rgba(159, 224, 200, .6); }
@@ -2090,7 +2118,8 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 }
 /* The café's own regulars follow the People setting too (the barista always works). */
 .stage[data-crowd="cozy"] .cafe-bar .sipper,
-.stage[data-crowd="empty"] :is(.cafe-bar .sipper, .cafe-bar .typist) { display: none; }
+.stage[data-crowd="empty"] :is(.cafe-bar .sipper, .cafe-bar .typist),
+.stage:is([data-crowd="cozy"], [data-crowd="empty"]) .cafe-bar .cup-steam { display: none; }
 
 /* ---------- the café's customers (tables, drinks, what they're doing) ---------- */
 /* Steam curls up off a hot drink and fades. */
@@ -2172,12 +2201,13 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 .person .head-turn { transform-box: view-box; transform-origin: -.5px -50px; transition: transform .3s cubic-bezier(.45, .05, .55, .95); }
 .person.turned .head-turn { transform: scaleX(-1); }
 .person .mouth-open { display: none; }
-.person.talking .mouth { animation: talk-shut .3s steps(1) infinite; }
-.person.talking .mouth-open { display: inline; animation: talk-open .3s steps(1) infinite; }
-@keyframes talk-shut { 50% { opacity: 0; } }
-@keyframes talk-open { 0% { opacity: 0; } 50% { opacity: 1; } }
-.person.blink .eye-open { display: none; }
-.person.blink .eye-closed { display: inline; }
+/* Talking: the mouth opens and closes by different amounts, like syllables. */
+.person.talking .mouth { opacity: 0; }
+.person.talking .mouth-open { display: inline; transform-box: fill-box; transform-origin: 50% 30%; animation: talk-open .72s ease-in-out infinite; }
+@keyframes talk-open { 0%, 100% { transform: scale(1, .3); } 16% { transform: scale(1.05, 1.1); } 34% { transform: scale(.9, .4); } 52% { transform: scale(1.1, .85); } 68% { transform: scale(.85, .25); } 84% { transform: scale(.8, 1.25); } }
+/* Blinking: the eyelids close and open rather than switching. */
+.person .eye-open ellipse { transform-box: fill-box; transform-origin: 50% 60%; transition: transform .08s ease-in-out; }
+.person.blink .eye-open ellipse { transform: scaleY(.08); }
 /* Breathing: small, slow, and out of step from person to person. */
 .person .torso { transform-box: fill-box; transform-origin: 50% 100%; animation: p-breathe 5s ease-in-out infinite; animation-delay: calc(var(--d) * -6); }
 @keyframes p-breathe { 50% { transform: scale(1.008, 1.018); } }

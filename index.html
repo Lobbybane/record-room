@@ -517,7 +517,6 @@
     <rect x="336" y="410" width="588" height="18" rx="3" fill="#8A5A4A"/>
     <rect x="336" y="426" width="588" height="8" fill="#6B4436"/>
     <path d="M470 388 L520 388 L522 410 L468 410 Z" fill="#3B3F5C"/><circle cx="495" cy="398" r="3" fill="#F7A9C8"/>
-    <rect x="676" y="396" width="14" height="14" rx="2" fill="#F4ECFF"/><path d="M690 400 q6 0 6 5 q0 5 -6 5" fill="none" stroke="#F4ECFF" stroke-width="2.5"/>
     <g class="cup-steam" fill="none" stroke="#F4ECFF" stroke-width="1.6" stroke-linecap="round"><path d="M680 390 q-3 -5 0 -10 q3 -5 0 -10"/><path d="M686 392 q-3 -5 0 -10"/></g>
     <g class="stool"><ellipse cx="495" cy="478" rx="22" ry="6" fill="#2A2440"/><path d="M482 480 L476 598 M508 480 L514 598" stroke="#2A2440" stroke-width="3"/><ellipse cx="495" cy="544" rx="17" ry="4" fill="none" stroke="#2A2440" stroke-width="2.5"/></g>
     <g class="stool"><ellipse cx="652" cy="478" rx="22" ry="6" fill="#2A2440"/><path d="M639 480 L633 598 M665 480 L671 598" stroke="#2A2440" stroke-width="3"/><ellipse cx="652" cy="544" rx="17" ry="4" fill="none" stroke="#2A2440" stroke-width="2.5"/></g>
@@ -542,8 +541,10 @@
       <circle cx="652" cy="356" r="14" fill="#E8C27A"/><circle class="bar-bun" cx="652" cy="337" r="7.5" fill="#E8C27A"/>
       <g class="xmas-cafe bar-hat"><path d="M639 348 C640 333 651 327 661 330 C669 333 672 341 673 349 L667 348 C665 343 663 343 663 348 Z" fill="#2E8A5E"/><rect x="637" y="344" width="30" height="7" rx="3.5" fill="#F4ECFF"/><circle cx="672" cy="350" r="3.8" fill="#F4ECFF"/></g>
       <path d="M640 350 Q652 342 664 350" fill="none" stroke="#D4A95E" stroke-width="1.5"/>
-      <g class="arm-down"><path d="M668 392 L678 412" stroke="#E89A9A" stroke-width="9" stroke-linecap="round"/></g>
-      <g class="arm-up"><path d="M668 392 L680 380 L670 362" fill="none" stroke="#E89A9A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="664" y="350" width="12" height="12" rx="2" fill="#F4ECFF"/></g>
+      <!-- Her mug sits on the bar under her hand; the forearm folds up and brings it to her mouth. -->
+      <path d="M668 392 L681 382" stroke="#E89A9A" stroke-width="9" stroke-linecap="round"/>
+      <g class="bar-mug"><rect x="676" y="396" width="14" height="14" rx="2" fill="#F4ECFF"/><path d="M690 400 q6 0 6 5 q0 5 -6 5" fill="none" stroke="#F4ECFF" stroke-width="2.5"/></g>
+      <path class="bar-forearm" d="M682 382 V402" stroke="#E89A9A" stroke-width="8" stroke-linecap="round"/>
     </g>
     <g class="seats"><ellipse cx="495" cy="477" rx="24" ry="6.5" fill="#2A2440"/><ellipse cx="495" cy="475" rx="22" ry="4" fill="#3B3360"/><ellipse cx="652" cy="477" rx="24" ry="6.5" fill="#2A2440"/><ellipse cx="652" cy="475" rx="22" ry="4" fill="#3B3360"/></g>
   </svg>
@@ -1226,6 +1227,7 @@
   <div class="flame-glow candle-glow" aria-hidden="true"></div>
   <div class="flame-glow fire-glow" aria-hidden="true"></div>
   <div class="vignette full-screen"></div>
+  <div class="room-dip full-screen" aria-hidden="true"></div>
   <div class="grain full-screen" aria-hidden="true"></div>
 </div>
 <div class="scroll-spacer" id="scroll-spacer"></div>

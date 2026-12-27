@@ -279,6 +279,8 @@ export function cycleSky(now = Date.now()) {
 }
 // How long a change of time blends (keep in step with --sky-fade-t in css/style.css).
 const SKY_FADE_MS = 8000;
+// How long the lights take to dip when the room changes (.room-dip in css/style.css).
+const ROOM_DIP_MS = 280;
 
 // "Auto" follows the visitor's own clock.
 export function skyForHour(hour) {
@@ -317,7 +319,42 @@ export function initDecor(stage, { onSky, onApply = () => {}, custom = {} }) {
     return decor.time;
   }
 
+  // Changing rooms: the lights dip (.room-changing), the room swaps in the dark and the lights
+  // come back up. Anything else changed meanwhile waits for the swap. .room-dark is the dark
+  // itself; .room-changing lasts until the lights are fully up (it keeps the TV above the dip).
+  let upTimer = 0;
+  function lightsUp() {
+    stage.classList.remove('room-dark');
+    clearTimeout(upTimer);
+    upTimer = setTimeout(() => stage.classList.remove('room-changing'), 600);
+  }
+  let shownRoom = null;
+  let dipTimer = 0;
   function apply() {
+    if (shownRoom === null || decor.room === shownRoom || calm.matches || document.hidden) {
+      clearTimeout(dipTimer);
+      if (dipTimer) lightsUp();
+      dipTimer = 0;
+      applyNow();
+      return;
+    }
+    if (dipTimer) return;
+    clearTimeout(upTimer);
+    stage.classList.add('room-changing', 'room-dark');
+    ui?.refresh();
+    dipTimer = setTimeout(() => {
+      dipTimer = 0;
+      applyNow();
+      // Two frames for the new room to be drawn before the lights come up.
+      let lit = false;
+      const up = () => { if (!lit && !dipTimer) { lit = true; lightsUp(); } };
+      requestAnimationFrame(() => requestAnimationFrame(up));
+      setTimeout(up, 400); // frames pause in a hidden tab
+    }, ROOM_DIP_MS);
+  }
+
+  function applyNow() {
+    shownRoom = decor.room;
     const sky = currentSky();
     // After the first look, a new time of day blends in slowly (.sky-fade) instead of jumping.
     const fade = shownSky !== null && sky !== shownSky && !calm.matches;

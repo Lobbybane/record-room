@@ -450,9 +450,31 @@ async function moveToSleeve(ref) {
   vinylWrap.hidden = true;
 }
 
+// The platter has some weight: the record spins up over a second and winds down over a
+// second and a half (its playback rate eases), instead of starting and stopping dead.
+let spin = null;
+let spinRamp = 0;
+function spinTo(rate) {
+  if (reduceMotion || (!spin && !rate)) return;
+  spin ??= vinyl.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 1800, iterations: Infinity });
+  cancelAnimationFrame(spinRamp);
+  const from = spin.playState === 'paused' ? 0 : spin.playbackRate;
+  if (from === rate) return;
+  if (!from) { spin.playbackRate = 0.01; spin.play(); }
+  const length = rate ? 1000 : 1500;
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, (now - t0) / length));
+    spin.playbackRate = Math.max(0.01, from + (rate - from) * (1 - (1 - t) ** 2));
+    if (t < 1) spinRamp = requestAnimationFrame(step);
+    else if (!rate) spin.pause();
+  };
+  spinRamp = requestAnimationFrame(step);
+}
+
 function setDeck({ spinning = false, paused = false, needle = false } = {}) {
-  vinyl.classList.toggle('spinning', spinning);
-  vinyl.classList.toggle('paused', paused);
+  spinTo(spinning && !paused ? 1 : 0);
+  stage.classList.toggle('platter-on', spinning && !paused);
   stage.classList.toggle('needle-down', needle);
 }
 
