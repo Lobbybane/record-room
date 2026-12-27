@@ -2457,3 +2457,85 @@ button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
   .person.scrolling .wrist { animation-name: thumb-flick-add; }
   .cafe-back.b-steam .b-fore-r { animation-name: pitcher-jiggle-add; }
 }
+
+/* ---------- gentle life in still things (Dec 2026) ---------- */
+/* --wind: how hard it blows (outside, and a little of it through the window). It is only ever
+   switched, never animated, so it costs nothing. Everything here is small and slow. */
+.stage { --wind: 1; }
+.stage[data-weather="rain"] { --wind: 1.4; }
+.stage[data-weather="storm"] { --wind: 2.6; }
+.stage[data-weather="snow"] { --wind: .7; }
+/* Curtains lean and settle from the rod, one a little behind the other. */
+.curtain { transform-origin: 50% 0; animation: curtain-sway 7.5s ease-in-out infinite; }
+.curtain-right { animation-duration: 8.6s; animation-delay: -3s; }
+.stage[data-weather="storm"] .curtain { animation-duration: 3.8s; }
+@keyframes curtain-sway { 0%, 100% { transform: skewX(calc(var(--wind) * -.32deg)); } 45% { transform: skewX(calc(var(--wind) * .42deg)); } 70% { transform: skewX(calc(var(--wind) * .1deg)); } }
+/* Plants: each leaf nods from its stem (--o), hanging ones also swing from the pot. */
+.leafy, .trailing { transform-box: view-box; transform-origin: var(--o); }
+.leafy { animation: leaf-nod 5.2s ease-in-out infinite; animation-delay: calc(var(--n) * -1.3s); }
+.leafy:nth-child(2n) { animation-duration: 6.4s; }
+@keyframes leaf-nod { 0%, 100% { transform: rotate(calc(var(--wind) * -1deg)); } 50% { transform: rotate(calc(var(--wind) * 1.5deg)); } }
+.trailing { animation: trail-swing 6.8s ease-in-out infinite; }
+.trailing.pot { animation-duration: 5.6s; }
+@keyframes trail-swing { 0%, 100% { transform: rotate(calc(var(--wind) * -.7deg)); } 50% { transform: rotate(calc(var(--wind) * .8deg)); } }
+/* Steam curls up from the mug and thins out. */
+.steam path { opacity: 0; animation: mug-steam 3.9s ease-in-out infinite; }
+.steam path:nth-child(2) { animation-delay: -1.3s; } .steam path:nth-child(3) { animation-delay: -2.6s; }
+@keyframes mug-steam { 0% { opacity: 0; translate: 0 5px; } 30% { opacity: .9; } 65% { opacity: .5; } 100% { opacity: 0; translate: 2px -12px; } }
+
+/* Mountains: mist in the valley, chimney smoke, pines leaning in the wind. */
+.windy { transform-box: view-box; transform-origin: 0 330px; animation: tree-lean 6s ease-in-out infinite; }
+.windy.w2 { animation-duration: 7.3s; animation-delay: -2.4s; } .windy.w3 { animation-duration: 5.1s; animation-delay: -3.7s; }
+.stage[data-weather="storm"] .windy { animation-duration: 2.6s; } .stage[data-weather="storm"] .windy.w2 { animation-duration: 3.1s; }
+@keyframes tree-lean { 0%, 100% { transform: skewX(calc(var(--wind) * .7deg)); } 50% { transform: skewX(calc(var(--wind) * -1.3deg)); } }
+.valley-mist { top: 176px; height: 70px; opacity: .5; animation-duration: 64s; }
+.chimney-smoke circle { fill: #D8D0EC; opacity: 0; transform-box: fill-box; transform-origin: center; animation: chimney 9s ease-out infinite; }
+.chimney-smoke circle:nth-child(2) { animation-delay: -1.5s; } .chimney-smoke circle:nth-child(3) { animation-delay: -3s; } .chimney-smoke circle:nth-child(4) { animation-delay: -4.5s; }
+.chimney-smoke circle:nth-child(5) { animation-delay: -6s; } .chimney-smoke circle:nth-child(6) { animation-delay: -7.5s; }
+@keyframes chimney { 0% { opacity: 0; transform: translate(0, 6px) scale(.7); } 15% { opacity: .34; } 55% { opacity: .2; } 100% { opacity: 0; transform: translate(calc(var(--wind) * 18px), -44px) scale(4.4); } }
+
+/* Sea: three rows of swell rolling at their own pace, the boat rides them, the palm waves. */
+.swell { position: absolute; left: -90px; width: 712px; height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 6 Q15 -1 30 5 T60 6' fill='none' stroke='%23DCE8FF' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; animation: swell 7s linear infinite; }
+.sw1 { top: 222px; opacity: .2; background-size: 40px 6px; animation-name: swell-far; animation-duration: 9s; }
+.sw2 { top: 250px; opacity: .24; animation-direction: reverse; animation-duration: 8s; }
+.sw3 { top: 284px; opacity: .3; background-size: 90px 11px; height: 11px; animation-name: swell-near; }
+.stage[data-weather="storm"] .swell { animation-duration: 2.6s; opacity: .42; }
+@keyframes swell { from { transform: translate(0, 0); } 50% { transform: translate(30px, 2px); } to { transform: translate(60px, 0); } }
+@keyframes swell-far { from { transform: translateX(0); } to { transform: translateX(40px); } }
+@keyframes swell-near { from { transform: translate(0, 0); } 50% { transform: translate(45px, 4px); } to { transform: translate(90px, 0); } }
+.bobbing { transform-origin: 50% 90%; animation: boat-bob 3.4s ease-in-out infinite; }
+@keyframes boat-bob { 0%, 100% { transform: translateY(0) rotate(calc(var(--wind) * -2.6deg)); } 50% { transform: translateY(2px) rotate(calc(var(--wind) * 2.6deg)); } }
+.palm-top { transform-box: view-box; transform-origin: 32px 300px; animation: palm-lean 6.4s ease-in-out infinite; }
+@keyframes palm-lean { 0%, 100% { transform: rotate(calc(var(--wind) * -.6deg)); } 50% { transform: rotate(calc(var(--wind) * 1.2deg)); } }
+.frond { transform-box: view-box; transform-origin: 36px 221px; animation: frond-wave 3.8s ease-in-out infinite; }
+.frond.f2 { animation-delay: -1.1s; } .frond.f3 { animation-delay: -2s; animation-duration: 4.4s; } .frond.f4 { animation-delay: -2.9s; }
+@keyframes frond-wave { 0%, 100% { transform: rotate(calc(var(--wind) * -1.6deg)); } 50% { transform: rotate(calc(var(--wind) * 2.4deg)); } }
+
+/* Forest: leaves drifting between the trees, the near boughs nodding, a squirrel by day. */
+.near-leaves circle { transform-box: fill-box; transform-origin: center; animation: bough 4.8s ease-in-out infinite; }
+.near-leaves circle:nth-child(2n) { animation-duration: 5.9s; animation-delay: -2s; }
+@keyframes bough { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(calc(var(--wind) * 1.4px), calc(var(--wind) * 1.6px)); } }
+.forest-drift i { position: absolute; left: 60px; top: -10px; width: 6px; height: 4px; border-radius: 60% 40% 60% 40%; background: #7E9A5E; opacity: 0; animation: forest-drift 13s linear infinite; }
+.stage[data-season="autumn"] .forest-drift i { background: #D08A4A; } .stage[data-season="spring"] .forest-drift i { background: #F7C8DA; }
+.stage:is([data-season="winter"], [data-weather="snow"]) .forest-drift { display: none; }
+.forest-drift i:nth-child(2) { left: 170px; animation-delay: -3s; animation-duration: 15s; } .forest-drift i:nth-child(3) { left: 290px; animation-delay: -7s; }
+.forest-drift i:nth-child(4) { left: 20px; animation-delay: -10s; animation-duration: 17s; } .forest-drift i:nth-child(5) { left: 380px; animation-delay: -5s; animation-duration: 14s; }
+@keyframes forest-drift { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 6% { opacity: .9; } 25% { transform: translate(34px, 80px) rotate(120deg); } 50% { transform: translate(18px, 165px) rotate(230deg); } 75% { opacity: .9; transform: translate(62px, 240px) rotate(380deg); } 92%, 100% { opacity: 0; transform: translate(48px, 300px) rotate(480deg); } }
+.squirrel { transform: translate(452px, 77px); animation: squirrel 31s linear infinite; }
+.squirrel-body { transform-box: view-box; transform-origin: 0 0; animation: squirrel-hop 31s linear infinite; }
+.squirrel-tail { transform-box: view-box; transform-origin: -6px 0; animation: squirrel-tail 1.3s ease-in-out infinite; }
+.squirrel-head { transform-box: view-box; transform-origin: 3px -6px; animation: nibble .34s ease-in-out infinite alternate; }
+.stage:is([data-sky="midnight"], [data-weather="storm"]) .squirrel { display: none; }
+@keyframes squirrel { 0%, 40% { transform: translate(446px, 77px); opacity: 0; } 41% { transform: translate(450px, 77px); opacity: 1; } 45% { transform: translate(478px, 71px); } 53% { transform: translate(478px, 71px); } 57%, 84% { transform: translate(500px, 72px); } 85% { transform: translate(500px, 72px) scaleX(-1); } 91% { transform: translate(456px, 77px) scaleX(-1); opacity: 1; } 92%, 100% { transform: translate(448px, 77px) scaleX(-1); opacity: 0; } }
+@keyframes squirrel-hop { 0%, 41%, 43%, 45%, 53%, 55%, 57%, 85%, 87%, 89%, 91%, 100% { transform: translateY(0); } 42%, 44%, 54%, 56%, 86%, 88%, 90% { transform: translateY(-3px); } }
+@keyframes squirrel-tail { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(9deg); } }
+@keyframes nibble { from { transform: rotate(0deg); } to { transform: rotate(7deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain, .leafy, .trailing, .windy, .swell, .bobbing, .palm-top, .frond, .near-leaves circle, .squirrel, .squirrel *, .chimney-smoke circle { animation: none; }
+  .steam path { animation: none; opacity: .7; }
+  .steam path:nth-child(3), .forest-drift { display: none; }
+  .squirrel { transform: translate(490px, 72px); }
+}
+/* On phones a single leaf or fish tail moves less than a pixel: skip those, keep the rest. */
+@media (pointer: coarse) { .leafy, .fish polygon { animation: none; } }
