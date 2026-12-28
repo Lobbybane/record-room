@@ -33,6 +33,7 @@ const christmas = (stage) => (stage.dataset.holiday || '').split(' ').includes('
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const between = (a, b) => a + Math.random() * (b - a);
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Stage pixels from a click.
 // Worked out from the fit (--s, --cx, --cy) and the viewport, so it's the same whether the
@@ -192,7 +193,120 @@ function initWandering(stage) {
     batting = false;
   }
   cat?.addEventListener('click', () => { if (christmas(stage) && !cat.classList.contains('standing')) batBauble(); });
-  petMoves = { cat: catStroll, dog: dogTrick, bauble: batBauble };
+
+  // The cat washes its face: a paw comes up and rubs round while the head dips into it.
+  async function catWash() {
+    if (catBusy || !visible(cat) || document.hidden) return;
+    catBusy = true;
+    cat.classList.remove('look-left', 'look-right');
+    cat.classList.add('washing');
+    await sleep(6400);
+    cat.classList.remove('washing');
+    await sleep(500);
+    catBusy = false;
+  }
+
+  // A moth flutters in over the sill. The cat follows it, gets up, jumps for it twice, misses.
+  const moth = stage.querySelector('.moth');
+  async function catMoth() {
+    if (catBusy || !moth || !visible(cat) || document.hidden) return;
+    catBusy = true;
+    moth.classList.add('out');
+    const path = [[960, 300, 0], [890, 340, .1], [842, 352, .2], [872, 336, .3], [800, 346, .4], [772, 330, .47], [806, 344, .55], [776, 326, .6], [764, 300, .66], [796, 340, .74], [770, 318, .79], [740, 260, .88], [690, 190, 1]];
+    const flight = moth.animate(path.map(([x, y, offset]) => ({ transform: `translate(${x}px, ${y}px)`, offset, easing: 'ease-in-out' })), { duration: 11000 });
+    try {
+      await sleep(1100);
+      cat.classList.add('look-right');
+      await sleep(2200);
+      cat.classList.replace('look-right', 'look-left');
+      await sleep(900);
+      cat.classList.remove('look-left');
+      await getUp(cat);
+      for (const wait of [1100, 1300]) {
+        await sleep(wait);
+        const x = pos.get(cat);
+        const hop = Math.round(-between(8, 16));
+        pos.set(cat, x + hop);
+        cat.classList.add('swatting');
+        // Crouch, spring, land.
+        await play(cat, [
+          { transform: `translate(${x}px, 0) scale(1, 1)`, easing: 'ease-out' },
+          { transform: `translate(${x + 2}px, 0) scale(1.05, .88)`, offset: 0.24, easing: 'cubic-bezier(.2, .7, .4, 1)' },
+          { transform: `translate(${x + hop * 0.6}px, -26px) scale(.96, 1.06)`, offset: 0.52, easing: 'ease-in' },
+          { transform: `translate(${x + hop}px, 0) scale(1.05, .9)`, offset: 0.82, easing: 'ease-out' },
+          { transform: `translate(${x + hop}px, 0) scale(1, 1)` },
+        ], { duration: 760 }, pose(cat));
+        cat.classList.remove('swatting');
+      }
+      await sleep(1500);
+      await walk(cat, 0, 45);
+    } finally {
+      await flight.finished.catch(() => {});
+      moth.classList.remove('out');
+      await lieDown(cat);
+      catBusy = false;
+    }
+  }
+
+  // Someone throws the ball: it bounces across the floor, the dog fetches it and brings it to bed.
+  const ball = stage.querySelector('.dog-ball');
+  async function dogFetch() {
+    const base = dog.offsetLeft;
+    if (dogBusy || !ball || !visible(dog) || document.hidden || base > 500 || pos.get(dog)) return;
+    dogBusy = true;
+    clearTimeout(dogAway);
+    const floor = 782;
+    const land = between(470, 600);
+    ball.classList.add('out');
+    const arc = (x, y, offset, easing) => ({ transform: `translate(${x}px, ${y}px) rotate(${Math.round((x - 330) * 3)}deg)`, offset, easing });
+    try {
+      const throwIt = ball.animate([
+        arc(330, 640, 0, 'cubic-bezier(.3, 0, .8, .7)'), arc(330 + (land - 330) * 0.42, floor, 0.3, 'cubic-bezier(.2, .5, .6, 1)'),
+        arc(330 + (land - 330) * 0.58, floor - 54, 0.44, 'cubic-bezier(.4, 0, .8, .5)'), arc(330 + (land - 330) * 0.74, floor, 0.58, 'cubic-bezier(.2, .5, .6, 1)'),
+        arc(330 + (land - 330) * 0.82, floor - 18, 0.67, 'cubic-bezier(.4, 0, .8, .5)'), arc(330 + (land - 330) * 0.89, floor, 0.76, 'ease-out'), arc(land, floor, 1),
+      ], { duration: 1900, fill: 'forwards' });
+      setTimeout(() => sfx.thump(), 570);
+      await sleep(350);
+      dog.classList.add('excited');
+      await walk(dog, Math.round(land - base - 136), 185); // its nose is 136px along when it faces right
+      await throwIt.finished.catch(() => {});
+      dog.classList.add('has-ball');
+      ball.classList.remove('out');
+      throwIt.cancel();
+      await sleep(350);
+      await walk(dog, 0, 130);
+      await sleep(400);
+      // Drops it by the bed, where it rolls a little and stays a while.
+      dog.classList.remove('has-ball');
+      ball.classList.add('out');
+      const drop = ball.animate([arc(86, 742, 0, 'ease-in'), arc(80, floor, 0.35, 'ease-out'), arc(77, floor - 6, 0.5, 'ease-in'), arc(74, floor, 0.65, 'ease-out'), arc(56, floor, 1)], { duration: 1100, fill: 'forwards' });
+      setTimeout(() => { ball.classList.remove('out'); setTimeout(() => drop.cancel(), 500); }, 14000);
+      await sleep(900);
+    } finally {
+      dog.classList.remove('excited', 'has-ball');
+      await lieDown(dog);
+      dogBusy = false;
+    }
+  }
+
+  // A good shake from nose to tail (with flying drops when it's wet out).
+  async function dogShake() {
+    if (dogBusy || !visible(dog) || document.hidden) return;
+    dogBusy = true;
+    try {
+      await getUp(dog);
+      dog.classList.add('shaking');
+      await sleep(1500);
+      dog.classList.remove('shaking');
+      await sleep(500);
+    } finally {
+      await lieDown(dog);
+      dogBusy = false;
+    }
+  }
+  const catIdle = () => pickOne([catStroll, catWash, catWash, catMoth])();
+  const dogIdle = () => pickOne([dogTrick, dogFetch, dogShake])();
+  petMoves = { cat: catStroll, dog: dogTrick, bauble: batBauble, wash: catWash, moth: catMoth, fetch: dogFetch, shake: dogShake };
 
   // Click the floor and the dog trots over (it stays clear of the card and crate on the right).
   stage.addEventListener('click', async (event) => {
@@ -231,8 +345,8 @@ function initWandering(stage) {
     const next = () => setTimeout(async () => { await fn(); next(); }, between(min, max));
     next();
   };
-  every(catStroll, 40000, 90000);
-  every(dogTrick, 40000, 90000);
+  every(catIdle, 28000, 65000);
+  every(dogIdle, 28000, 65000);
 }
 
 // Click the fish tank to sprinkle food; the fish swim up for it.

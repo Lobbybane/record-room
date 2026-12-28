@@ -117,9 +117,9 @@
 
   <!-- Rooftop greenhouse: hanging planters -->
   <svg class="layer room-prop greenhouse-plants" aria-hidden="true" viewBox="0 0 1280 820">
-    <g class="hanger" transform="translate(153 0) scale(.85)"><path d="M1020 0 V40 M1004 40 L1020 18 L1036 40" stroke="#B9B1D6" stroke-width="1.5" fill="none"/><path d="M1000 40 h40 l-6 26 h-28 z" fill="#C8746A"/>
+    <g class="hanger" transform="translate(153 0) scale(.85)"><g class="trailing pot" style="--o: 1020px 0px"><path d="M1020 0 V40 M1004 40 L1020 18 L1036 40" stroke="#B9B1D6" stroke-width="1.5" fill="none"/><path d="M1000 40 h40 l-6 26 h-28 z" fill="#C8746A"/>
       <path d="M1006 64 q-6 30 4 54 M1016 66 q2 26 -6 46 M1030 64 q8 24 2 50" stroke="#3E8E7E" stroke-width="3" fill="none"/>
-      <g fill="#4FA88E"><ellipse cx="1008" cy="84" rx="5" ry="8"/><ellipse cx="1012" cy="112" rx="5" ry="8"/><ellipse cx="1014" cy="96" rx="4" ry="7"/><ellipse cx="1034" cy="92" rx="5" ry="8"/><ellipse cx="1030" cy="110" rx="4" ry="7"/></g></g>
+      <g fill="#4FA88E"><ellipse cx="1008" cy="84" rx="5" ry="8"/><ellipse cx="1012" cy="112" rx="5" ry="8"/><ellipse cx="1014" cy="96" rx="4" ry="7"/><ellipse cx="1034" cy="92" rx="5" ry="8"/><ellipse cx="1030" cy="110" rx="4" ry="7"/></g></g></g>
   </svg>
   <!-- Forest treehouse: a leafy garland and a lantern -->
   <svg class="layer room-prop treehouse-vines" aria-hidden="true" viewBox="0 0 1280 820">
@@ -344,9 +344,11 @@
           <path class="snowcap" d="M118 110 L130 96 L142 110 L136 106 L130 112 L124 106 Z M308 98 L320 84 L334 100 L327 96 L320 103 L313 96 Z M204 116 L214 108 L224 116 L218 114 L214 118 L210 114 Z"/>
           <path class="ridge-near" d="M-30 322 V230 H0 L60 196 L120 222 L190 184 L250 216 L330 190 L400 214 L460 196 L512 214 H562 V322 Z"/>
           <path class="pines-back" d="M-26 300 L-8 257 L10 300 Z M-4 304 L8 275 L20 304 Z M1 305 L12 277 L24 305 Z M12 302 L27 267 L41 302 Z M38 301 L51 269 L65 301 Z M65 296 L77 267 L90 296 Z M87 298 L104 257 L122 298 Z M96 298 L113 258 L130 298 Z M95 305 L113 262 L132 305 Z M98 304 L115 264 L132 304 Z M149 303 L164 267 L180 303 Z M175 301 L187 273 L199 301 Z M227 298 L244 257 L261 298 Z M236 305 L254 262 L272 305 Z M244 300 L258 266 L272 300 Z M247 300 L262 266 L276 300 Z M282 300 L300 256 L319 300 Z M305 297 L316 270 L328 297 Z M310 306 L327 267 L343 306 Z M341 301 L356 266 L370 301 Z M366 303 L382 268 L397 303 Z M397 302 L410 272 L423 302 Z M396 302 L411 266 L426 302 Z M406 298 L418 268 L430 298 Z M440 305 L454 273 L467 305 Z M505 302 L519 270 L532 302 Z"/>
+          <g class="chimney-smoke"><circle cx="150" cy="276" r="3"/><circle cx="150" cy="276" r="3"/><circle cx="150" cy="276" r="3"/><circle cx="150" cy="276" r="3"/><circle cx="150" cy="276" r="3"/><circle cx="150" cy="276" r="3"/></g>
           <g class="cabin-lights"><rect x="140" y="286" width="4" height="4" fill="#FFD38A"/><rect x="146" y="286" width="4" height="4" fill="#FFD38A"/><rect x="322" y="292" width="4" height="4" fill="#FFD38A"/><rect x="420" y="284" width="4" height="4" fill="#FFD38A"/></g>
-          <path class="pines-front" d="M7 330 L25 288 L42 330 Z M18 327 L45 264 L71 327 Z M49 323 L76 257 L103 323 Z M101 325 L121 277 L141 325 Z M130 324 L153 271 L175 324 Z M171 325 L189 283 L206 325 Z M161 332 L189 265 L217 332 Z M180 327 L206 264 L232 327 Z M230 332 L250 284 L270 332 Z M280 329 L303 274 L326 329 Z M331 324 L348 283 L365 324 Z M325 330 L352 265 L380 330 Z M374 328 L402 262 L430 328 Z M399 328 L421 275 L443 328 Z M427 325 L454 260 L482 325 Z M435 325 L458 269 L482 325 Z M440 322 L466 259 L493 322 Z M472 332 L498 271 L523 332 Z M482 328 L500 287 L517 328 Z M489 331 L514 271 L539 331 Z"/>
+          <g class="pines-front"><path class="windy w1" d="M7 330 L25 288 L42 330 Z M101 325 L121 277 L141 325 Z M161 332 L189 265 L217 332 Z M280 329 L303 274 L326 329 Z M374 328 L402 262 L430 328 Z M435 325 L458 269 L482 325 Z M482 328 L500 287 L517 328 Z"/><path class="windy w2" d="M18 327 L45 264 L71 327 Z M130 324 L153 271 L175 324 Z M180 327 L206 264 L232 327 Z M331 324 L348 283 L365 324 Z M399 328 L421 275 L443 328 Z M440 322 L466 259 L493 322 Z M489 331 L514 271 L539 331 Z"/><path class="windy w3" d="M49 323 L76 257 L103 323 Z M171 325 L189 283 L206 325 Z M230 332 L250 284 L270 332 Z M325 330 L352 265 L380 330 Z M427 325 L454 260 L482 325 Z M472 332 L498 271 L523 332 Z"/></g>
         </svg>
+        <div class="mist valley-mist"></div>
       </div>
       <div class="view view-sea">
         <svg class="layer-glass" aria-hidden="true" viewBox="-30 -32 592 354">
@@ -355,12 +357,13 @@
         <div class="sea"></div>
         <div class="glow-path"></div>
         <div class="waves"></div>
-        <div class="boat"><svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M15 2 L15 18 L4 18 Z" fill="#EFE3D0"/><path d="M16 5 L16 18 L25 18 Z" fill="#F7A9C8"/><path d="M2 19 H28 L24 23 H6 Z" fill="#15132B"/></svg></div>
+        <div class="swell sw1"></div><div class="swell sw2"></div><div class="swell sw3"></div>
+        <div class="boat"><svg class="bobbing" viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M15 2 L15 18 L4 18 Z" fill="#EFE3D0"/><path d="M16 5 L16 18 L25 18 Z" fill="#F7A9C8"/><path d="M2 19 H28 L24 23 H6 Z" fill="#15132B"/></svg></div>
         <svg class="layer-glass" aria-hidden="true" viewBox="-30 -32 592 354">
           <path class="rock" d="M430 214 Q450 196 476 200 Q500 198 512 210 V218 H430 Z"/>
           <rect x="462" y="150" width="12" height="52" fill="#EFE3D0"/><rect x="462" y="164" width="12" height="7" fill="#C8443C"/><rect x="462" y="182" width="12" height="7" fill="#C8443C"/>
           <path d="M458 150 h20 l-3 -6 h-14 z" fill="#15132B"/><rect x="463" y="134" width="10" height="10" class="lamp-room"/><path d="M460 134 L468 126 L476 134 Z" fill="#15132B"/>
-          <path class="palm" d="M-30 322 V292 H0 Q30 286 46 300 L44 322 Z M28 300 Q22 250 34 218 L38 218 Q30 252 36 300 Z M36 220 Q10 210 -6 226 Q14 214 36 222 Z M36 220 Q50 196 78 202 Q54 206 38 224 Z M36 220 Q64 214 84 234 Q58 220 37 224 Z M36 220 Q30 196 6 192 Q30 194 38 222 Z"/>
+          <g class="palm"><path d="M-30 322 V292 H0 Q30 286 46 300 L44 322 Z "/><g class="palm-top"><path d="M28 300 Q22 250 34 218 L38 218 Q30 252 36 300 Z "/><path class="frond f1" d="M36 220 Q10 210 -6 226 Q14 214 36 222 Z"/><path class="frond f2" d="M36 220 Q50 196 78 202 Q54 206 38 224 Z"/><path class="frond f3" d="M36 220 Q64 214 84 234 Q58 220 37 224 Z"/><path class="frond f4" d="M36 220 Q30 196 6 192 Q30 194 38 222 Z"/></g></g>
         </svg>
         <div class="beam"></div>
       </div>
@@ -371,12 +374,15 @@
         </svg>
         <div class="mist"></div>
         <svg class="layer-glass" aria-hidden="true" viewBox="-30 -32 592 354">
-          <path class="forest-mid" d="M-30 322 V298 H0 H562 V322 Z M-20 300 L1 217 L22 300 Z M-15 271 L1 211 L17 271 Z M12 300 L34 168 L56 300 Z M18 254 L34 162 L51 254 Z M44 300 L63 196 L81 300 Z M49 264 L63 190 L77 264 Z M62 300 L83 216 L104 300 Z M67 271 L83 210 L99 271 Z M82 300 L99 210 L116 300 Z M86 269 L99 204 L112 269 Z M101 300 L117 220 L132 300 Z M105 272 L117 214 L128 272 Z M117 300 L133 198 L149 300 Z M121 264 L133 192 L145 264 Z M131 300 L154 183 L177 300 Z M137 259 L154 177 L172 259 Z M154 300 L172 199 L189 300 Z M158 265 L172 193 L185 265 Z M174 300 L190 169 L207 300 Z M178 254 L190 163 L203 254 Z M200 300 L219 191 L238 300 Z M205 262 L219 185 L234 262 Z M218 300 L234 199 L250 300 Z M222 265 L234 193 L246 265 Z M236 300 L258 210 L281 300 Z M241 269 L258 204 L275 269 Z M256 300 L280 188 L303 300 Z M262 261 L280 182 L298 261 Z M280 300 L300 218 L320 300 Z M285 271 L300 212 L315 271 Z M305 300 L329 168 L353 300 Z M311 254 L329 162 L347 254 Z M338 300 L356 198 L373 300 Z M342 264 L356 192 L369 264 Z M356 300 L378 188 L400 300 Z M361 261 L378 182 L394 261 Z M388 300 L405 207 L423 300 Z M392 267 L405 201 L419 267 Z M414 300 L438 169 L462 300 Z M420 254 L438 163 L456 254 Z M449 300 L471 176 L494 300 Z M454 256 L471 170 L488 256 Z M473 300 L492 199 L512 300 Z M477 265 L492 193 L507 265 Z M491 300 L506 203 L521 300 Z M494 266 L506 197 L517 266 Z M507 300 L528 163 L550 300 Z M512 252 L528 157 L544 252 Z "/>
+          <g class="forest-mid"><path d="M-30 322 V298 H0 H562 V322 Z"/><path class="windy w1" d="M-20 300 L1 217 L22 300 Z M-15 271 L1 211 L17 271 Z M62 300 L83 216 L104 300 Z M67 271 L83 210 L99 271 Z M117 300 L133 198 L149 300 Z M121 264 L133 192 L145 264 Z M174 300 L190 169 L207 300 Z M178 254 L190 163 L203 254 Z M236 300 L258 210 L281 300 Z M241 269 L258 204 L275 269 Z M305 300 L329 168 L353 300 Z M311 254 L329 162 L347 254 Z M388 300 L405 207 L423 300 Z M392 267 L405 201 L419 267 Z M473 300 L492 199 L512 300 Z M477 265 L492 193 L507 265 Z"/><path class="windy w2" d="M12 300 L34 168 L56 300 Z M18 254 L34 162 L51 254 Z M82 300 L99 210 L116 300 Z M86 269 L99 204 L112 269 Z M131 300 L154 183 L177 300 Z M137 259 L154 177 L172 259 Z M200 300 L219 191 L238 300 Z M205 262 L219 185 L234 262 Z M256 300 L280 188 L303 300 Z M262 261 L280 182 L298 261 Z M338 300 L356 198 L373 300 Z M342 264 L356 192 L369 264 Z M414 300 L438 169 L462 300 Z M420 254 L438 163 L456 254 Z M491 300 L506 203 L521 300 Z M494 266 L506 197 L517 266 Z"/><path class="windy w3" d="M44 300 L63 196 L81 300 Z M49 264 L63 190 L77 264 Z M101 300 L117 220 L132 300 Z M105 272 L117 214 L128 272 Z M154 300 L172 199 L189 300 Z M158 265 L172 193 L185 265 Z M218 300 L234 199 L250 300 Z M222 265 L234 193 L246 265 Z M280 300 L300 218 L320 300 Z M285 271 L300 212 L315 271 Z M356 300 L378 188 L400 300 Z M361 261 L378 182 L394 261 Z M449 300 L471 176 L494 300 Z M454 256 L471 170 L488 256 Z M507 300 L528 163 L550 300 Z M512 252 L528 157 L544 252 Z"/></g>
         </svg>
+        <div class="forest-drift"><i></i><i></i><i></i><i></i><i></i></div>
         <svg class="layer-glass forest-near" aria-hidden="true" viewBox="-30 -32 592 354">
           <rect x="430" y="-32" width="34" height="354" fill="#2A1C26"/><rect x="438" y="-32" width="6" height="354" fill="#3A2A34"/>
           <path d="M430 120 Q400 112 372 120 M464 80 Q492 70 520 76" stroke="#2A1C26" stroke-width="7" fill="none" stroke-linecap="round"/>
           <g class="near-leaves"><circle cx="372" cy="114" r="14"/><circle cx="388" cy="104" r="12"/><circle cx="360" cy="124" r="10"/><circle cx="506" cy="70" r="16"/><circle cx="488" cy="64" r="11"/></g>
+          <!-- By day a squirrel pops out of the tree, nibbles something and scurries back -->
+          <g class="squirrel"><g class="squirrel-body"><path class="squirrel-tail" d="M-6 0 Q-16 -2 -14 -12 Q-11 -19 -5 -14 Q-9 -11 -7 -6 Z" fill="#B0653A"/><ellipse cx="0" cy="-4.5" rx="6.5" ry="5" fill="#8C4A2A"/><g class="squirrel-head"><circle cx="6" cy="-9" r="3.7" fill="#8C4A2A"/><path d="M4 -12 l.6 -3 l2 2.4 z" fill="#8C4A2A"/><circle cx="7.4" cy="-9.6" r=".8" fill="#15132B"/><circle cx="9.4" cy="-8.4" r=".6" fill="#15132B"/></g><path d="M4 -4 l4 -1.6" stroke="#8C4A2A" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.6" cy="-5.8" r="1.4" fill="#D9A066"/></g></g>
           <g class="owl"><ellipse cx="408" cy="104" rx="9" ry="12" fill="#3A2A34"/><circle cx="404" cy="100" r="3" fill="#FFD38A"/><circle cx="412" cy="100" r="3" fill="#FFD38A"/><circle cx="404" cy="100" r="1.2" fill="#15132B"/><circle cx="412" cy="100" r="1.2" fill="#15132B"/><path d="M400 92 L403 96 M416 92 L413 96" stroke="#3A2A34" stroke-width="2"/></g>
         </svg>
       </div>
@@ -517,7 +523,6 @@
     <rect x="336" y="410" width="588" height="18" rx="3" fill="#8A5A4A"/>
     <rect x="336" y="426" width="588" height="8" fill="#6B4436"/>
     <path d="M470 388 L520 388 L522 410 L468 410 Z" fill="#3B3F5C"/><circle cx="495" cy="398" r="3" fill="#F7A9C8"/>
-    <rect x="676" y="396" width="14" height="14" rx="2" fill="#F4ECFF"/><path d="M690 400 q6 0 6 5 q0 5 -6 5" fill="none" stroke="#F4ECFF" stroke-width="2.5"/>
     <g class="cup-steam" fill="none" stroke="#F4ECFF" stroke-width="1.6" stroke-linecap="round"><path d="M680 390 q-3 -5 0 -10 q3 -5 0 -10"/><path d="M686 392 q-3 -5 0 -10"/></g>
     <g class="stool"><ellipse cx="495" cy="478" rx="22" ry="6" fill="#2A2440"/><path d="M482 480 L476 598 M508 480 L514 598" stroke="#2A2440" stroke-width="3"/><ellipse cx="495" cy="544" rx="17" ry="4" fill="none" stroke="#2A2440" stroke-width="2.5"/></g>
     <g class="stool"><ellipse cx="652" cy="478" rx="22" ry="6" fill="#2A2440"/><path d="M639 480 L633 598 M665 480 L671 598" stroke="#2A2440" stroke-width="3"/><ellipse cx="652" cy="544" rx="17" ry="4" fill="none" stroke="#2A2440" stroke-width="2.5"/></g>
@@ -542,8 +547,10 @@
       <circle cx="652" cy="356" r="14" fill="#E8C27A"/><circle class="bar-bun" cx="652" cy="337" r="7.5" fill="#E8C27A"/>
       <g class="xmas-cafe bar-hat"><path d="M639 348 C640 333 651 327 661 330 C669 333 672 341 673 349 L667 348 C665 343 663 343 663 348 Z" fill="#2E8A5E"/><rect x="637" y="344" width="30" height="7" rx="3.5" fill="#F4ECFF"/><circle cx="672" cy="350" r="3.8" fill="#F4ECFF"/></g>
       <path d="M640 350 Q652 342 664 350" fill="none" stroke="#D4A95E" stroke-width="1.5"/>
-      <g class="arm-down"><path d="M668 392 L678 412" stroke="#E89A9A" stroke-width="9" stroke-linecap="round"/></g>
-      <g class="arm-up"><path d="M668 392 L680 380 L670 362" fill="none" stroke="#E89A9A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="664" y="350" width="12" height="12" rx="2" fill="#F4ECFF"/></g>
+      <!-- Her mug sits on the bar under her hand; the forearm folds up and brings it to her mouth. -->
+      <path d="M668 392 L681 382" stroke="#E89A9A" stroke-width="9" stroke-linecap="round"/>
+      <g class="bar-mug"><rect x="676" y="396" width="14" height="14" rx="2" fill="#F4ECFF"/><path d="M690 400 q6 0 6 5 q0 5 -6 5" fill="none" stroke="#F4ECFF" stroke-width="2.5"/></g>
+      <path class="bar-forearm" d="M682 382 V402" stroke="#E89A9A" stroke-width="8" stroke-linecap="round"/>
     </g>
     <g class="seats"><ellipse cx="495" cy="477" rx="24" ry="6.5" fill="#2A2440"/><ellipse cx="495" cy="475" rx="22" ry="4" fill="#3B3360"/><ellipse cx="652" cy="477" rx="24" ry="6.5" fill="#2A2440"/><ellipse cx="652" cy="475" rx="22" ry="4" fill="#3B3360"/></g>
   </svg>
@@ -556,13 +563,13 @@
   </svg>
   <svg class="layer sill-plant" aria-hidden="true" viewBox="0 0 1280 820">
     <g fill="#3E8E7E">
-      <ellipse cx="392" cy="372" rx="10" ry="24" transform="rotate(-28 392 372)"/>
-      <ellipse cx="410" cy="364" rx="10" ry="28"/>
-      <ellipse cx="428" cy="372" rx="10" ry="24" transform="rotate(28 428 372)"/>
+      <g class="leafy" style="--o: 410px 392px; --n: 1"><ellipse cx="392" cy="372" rx="10" ry="24" transform="rotate(-28 392 372)"/></g>
+      <g class="leafy" style="--o: 410px 392px; --n: 2"><ellipse cx="410" cy="364" rx="10" ry="28"/></g>
+      <g class="leafy" style="--o: 410px 392px; --n: 3"><ellipse cx="428" cy="372" rx="10" ry="24" transform="rotate(28 428 372)"/></g>
     </g>
     <g fill="#2E6E66">
-      <ellipse cx="400" cy="384" rx="8" ry="18" transform="rotate(-50 400 384)"/>
-      <ellipse cx="420" cy="384" rx="8" ry="18" transform="rotate(50 420 384)"/>
+      <g class="leafy" style="--o: 410px 392px; --n: 4"><ellipse cx="400" cy="384" rx="8" ry="18" transform="rotate(-50 400 384)"/></g>
+      <g class="leafy" style="--o: 410px 392px; --n: 5"><ellipse cx="420" cy="384" rx="8" ry="18" transform="rotate(50 420 384)"/></g>
     </g>
     <polygon points="390,390 430,390 425,418 395,418" fill="#C8746A"/>
     <rect x="386" y="386" width="48" height="8" rx="2" fill="#D98A7E"/>
@@ -732,6 +739,7 @@
         <path class="eyes-closed" d="M785 404 q3 3 6 0 M796 404 q3 3 6 0" fill="none" stroke="#15132B" stroke-width="1.6" stroke-linecap="round"/>
         <g class="eyes-open"><circle cx="788" cy="403" r="2.4" fill="#15132B"/><circle cx="799" cy="403" r="2.4" fill="#15132B"/><circle cx="788.8" cy="402.2" r=".8" fill="#fff"/><circle cx="799.8" cy="402.2" r=".8" fill="#fff"/></g>
         <path d="M791 408 h5 l-2.5 3 z" fill="#F28DB2"/>
+        <g class="wash-paw"><path d="M806 420 Q799 412 793 409" fill="none" class="shade-stroke" stroke-width="8" stroke-linecap="round"/><ellipse cx="791" cy="408" rx="5" ry="4" class="light"/></g>
         <g class="pet-hat pet-hat-cone"><path d="M786 393 L796 371 L804 391 Z" class="hat-a"/><circle cx="796" cy="371" r="3" class="hat-b"/><rect x="784" y="390" width="22" height="4" rx="2" class="hat-b"/></g>
         <g class="pet-hat pet-hat-witch"><path d="M786 391 Q792 380 790 368 Q796 372 803 390 Z" fill="#2A2040"/><ellipse cx="795" cy="391" rx="14" ry="3" fill="#2A2040"/></g>
       </g>
@@ -748,9 +756,9 @@
     <circle cx="84" cy="100" r="3" fill="#6FE3F2"/><circle cx="100" cy="100" r="3" fill="#6FE3F2"/>
     <g class="shelf-plant">
       <polygon points="252,84 282,84 278,110 256,110" fill="#C8746A"/>
-      <ellipse cx="258" cy="72" rx="7" ry="16" transform="rotate(-24 258 72)" fill="#3E8E7E"/>
-      <ellipse cx="268" cy="66" rx="7" ry="20" fill="#3E8E7E"/>
-      <ellipse cx="278" cy="72" rx="7" ry="16" transform="rotate(24 278 72)" fill="#2E6E66"/>
+      <g class="leafy" style="--o: 268px 88px; --n: 1"><ellipse cx="258" cy="72" rx="7" ry="16" transform="rotate(-24 258 72)" fill="#3E8E7E"/></g>
+      <g class="leafy" style="--o: 268px 88px; --n: 2"><ellipse cx="268" cy="66" rx="7" ry="20" fill="#3E8E7E"/></g>
+      <g class="leafy" style="--o: 268px 88px; --n: 3"><ellipse cx="278" cy="72" rx="7" ry="16" transform="rotate(24 278 72)" fill="#2E6E66"/></g>
     </g>
   </svg>
   <svg class="layer holiday-shelf" aria-hidden="true" viewBox="0 0 1280 820">
@@ -783,11 +791,13 @@
   <!-- Hanging plant and neon on the right wall -->
   <svg class="layer" aria-hidden="true" viewBox="0 0 1280 820">
     <path d="M1198 206 h34 l-5 18 h-24 z" fill="#C8746A"/><path d="M1196 204 h38" stroke="#A85A50" stroke-width="4" stroke-linecap="round"/>
+    <g class="trailing" style="--o: 1214px 222px">
     <path d="M1214 222 Q1224 262 1210 300 Q1200 330 1214 360" fill="none" stroke="#2E6E66" stroke-width="3"/>
     <g fill="#3E8E7E">
-      <ellipse cx="1222" cy="246" rx="7" ry="10"/><ellipse cx="1206" cy="276" rx="7" ry="10"/>
-      <ellipse cx="1218" cy="300" rx="7" ry="10"/><ellipse cx="1204" cy="330" rx="7" ry="10"/>
-      <ellipse cx="1216" cy="356" rx="7" ry="10"/>
+      <g class="leafy" style="--o: 1222.0px 236.0px; --n: 1"><ellipse cx="1222" cy="246" rx="7" ry="10"/></g><g class="leafy" style="--o: 1206.0px 266.0px; --n: 2"><ellipse cx="1206" cy="276" rx="7" ry="10"/></g>
+      <g class="leafy" style="--o: 1218.0px 290.0px; --n: 3"><ellipse cx="1218" cy="300" rx="7" ry="10"/></g><g class="leafy" style="--o: 1204.0px 320.0px; --n: 4"><ellipse cx="1204" cy="330" rx="7" ry="10"/></g>
+      <g class="leafy" style="--o: 1216.0px 346.0px; --n: 5"><ellipse cx="1216" cy="356" rx="7" ry="10"/></g>
+    </g>
     </g>
   </svg>
   <div class="neon-sign" id="neon-sign" aria-hidden="true">side a</div>
@@ -829,6 +839,9 @@
     <ellipse cx="482" cy="778" rx="66" ry="13" fill="#3E3060"/>
     <ellipse cx="482" cy="772" rx="60" ry="11" fill="#5A4880"/>
   </svg>
+  <!-- The dog's ball, and the moth the cat can't leave alone (js/life.js) -->
+  <svg class="dog-ball" viewBox="-8 -8 16 16" width="16" height="16" aria-hidden="true"><circle r="6.5" fill="#E8565A"/><path d="M-5 -4 q5 4 10 0 M-5 4 q5 -4 10 0" fill="none" stroke="#FFD0D0" stroke-width="1.4"/></svg>
+  <svg class="moth" viewBox="-8 -7 16 14" width="16" height="14" aria-hidden="true"><path class="wing wl" d="M0 0 Q-7 -7 -7 -1 Q-6 4 0 1 Z" fill="#F4E6C8"/><path class="wing wr" d="M0 0 Q7 -7 7 -1 Q6 4 0 1 Z" fill="#E6D3AC"/><ellipse rx="1.1" ry="3" fill="#7A5A4A"/></svg>
   <button type="button" class="pet pet-dog" aria-label="Pet the dog">
     <svg viewBox="400 712 170 82" width="170" height="82" aria-hidden="true">
       <g class="pet-stand">
@@ -838,6 +851,7 @@
         <ellipse class="stand-body fur" cx="496" cy="740" rx="38" ry="15"/>
         <ellipse cx="520" cy="742" rx="14" ry="11" class="shade"/>
         <g class="stand-head">
+          <g class="mouth-ball"><circle cx="431" cy="738" r="6.5" fill="#E8565A"/><path d="M426 734 q5 4 10 0" fill="none" stroke="#FFD0D0" stroke-width="1.4"/></g>
           <ellipse cx="458" cy="724" rx="17" ry="14" class="fur"/>
           <ellipse cx="443" cy="731" rx="11" ry="7" class="light"/>
           <ellipse cx="434" cy="728" rx="3.4" ry="2.8" fill="#15132B"/>
@@ -982,7 +996,7 @@
     <rect class="mug" x="1150" y="498" width="24" height="30" rx="4" fill="#F4ECFF"/>
     <path class="mug" d="M1174 506 q9 0 9 8 q0 8 -9 8" fill="none" stroke="#F4ECFF" stroke-width="3"/>
     <g class="steam" stroke="#F4ECFF" stroke-width="2" fill="none" stroke-linecap="round">
-      <path d="M1158 490 q-5 -8 0 -16 q5 -8 0 -16"/><path d="M1167 490 q-5 -8 0 -16"/>
+      <path d="M1158 494 q-5 -8 0 -16 q5 -8 0 -16"/><path d="M1167 494 q-5 -8 0 -16 q4 -6 0 -12"/><path d="M1162 494 q4 -8 0 -16 q-4 -7 0 -14"/>
     </g>
     <rect class="lamp-pole" x="1206" y="452" width="6" height="76" fill="#15132B"/>
     <ellipse class="lamp-pole" cx="1209" cy="528" rx="18" ry="4" fill="#15132B"/>
@@ -1226,6 +1240,7 @@
   <div class="flame-glow candle-glow" aria-hidden="true"></div>
   <div class="flame-glow fire-glow" aria-hidden="true"></div>
   <div class="vignette full-screen"></div>
+  <div class="room-dip full-screen" aria-hidden="true"></div>
   <div class="grain full-screen" aria-hidden="true"></div>
 </div>
 <div class="scroll-spacer" id="scroll-spacer"></div>

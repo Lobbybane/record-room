@@ -5,6 +5,7 @@
 // `visitor` and `wanders` in js/groups.js). Nothing happens when the room is dozing,
 // with "Nobody" there, with Lively people off, or with reduced motion.
 
+import { sfx } from './sounds.js';
 import { personSvg, setHold, walkerDrop, offscreenX, holdIn, holdOut, isLapItem } from './people.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -79,13 +80,15 @@ export function initPeopleLife(theStage) {
     talk(el, dataOf(el), pick(['did you see that?!', 'was that… Santa?!', 'reindeer!! 🦌', 'make a wish!', 'look, the sleigh!', 'he\'s early this year']), 2600)
       .finally(() => busy.delete(el.dataset.pid));
   }, rand(1500, 3500)));
+  // A record starts: cheers, and somebody gets up to dance.
+  stage.addEventListener('recordstart', () => setTimeout(() => { if (allowed() && scene.room !== 'cafe') party(); }, 900));
   // Blinks, on their own quicker rhythm.
   setInterval(() => {
     if (!allowed()) return;
     const el = pick(present());
     if (!el) return;
     el.classList.add('blink');
-    setTimeout(() => el.classList.remove('blink'), 170);
+    setTimeout(() => el.classList.remove('blink'), 150);
   }, 1400);
 }
 
@@ -120,12 +123,13 @@ function tick() {
   // In the café, js/cafe.js gives each customer their own moves; here they only chat.
   const options = [['chat', 4], ['solo', scene.room === 'cafe' ? 0 : 3]];
   if (g.moments?.length) options.push(['moment', 2.5]);
+  if (scene.room !== 'cafe') options.push(['together', 3]);
   if (now - lastSnack > 55_000 && present().some((el) => dataOf(el).wanders)) options.push(['snack', 1.4]);
   if (g.visitor && now - lastVisitor > rand(70_000, 130_000)) options.push(['visitor', 6]);
   if (christmas() && scene.room !== 'cafe') options.push(['xmas', 2.6]);
   let roll = Math.random() * options.reduce((sum, [, w]) => sum + w, 0);
   const [kind] = options.find(([, w]) => (roll -= w) < 0) || options[0];
-  ({ chat, solo, moment, snack, visitor, xmas })[kind]();
+  ({ chat, solo, moment, snack, visitor, xmas, together })[kind]();
 }
 
 /* ---------- speech bubbles ---------- */
@@ -240,23 +244,26 @@ const christmas = () => (stage.dataset.holiday || '').split(' ').includes('winte
 const handsFree = (el) => !isLapItem(el.dataset.hold);
 const PAPER = ['#D63A4A', '#2E8A5E', '#4F7FD9', '#8E6CC8', '#F28DB2'];
 
-// Music notes floating up from people's heads (a sing-along).
+// Music notes floating up from people's heads (a sing-along) or from someone dancing.
 function notes(people) {
   for (const el of people) {
     const { x, y } = headPoint(dataOf(el));
-    for (let i = 0; i < 3; i++) {
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('class', 'carol-note');
-      t.setAttribute('x', x + rand(-14, 14)); t.setAttribute('y', y - 8);
-      t.textContent = pick(['♪', '♫', '♪']);
-      scene.root.append(t);
-      const a = t.animate([
-        { transform: 'translate(0, 0)', opacity: 0 },
-        { transform: `translate(${rand(-8, 8)}px, -18px)`, opacity: 1, offset: 0.25 },
-        { transform: `translate(${rand(-16, 16)}px, -54px)`, opacity: 0 },
-      ], { duration: rand(2200, 3200), delay: i * 900 + rand(0, 400), easing: 'ease-out', fill: 'backwards' });
-      a.finished.then(() => t.remove(), () => t.remove());
-    }
+    notesAt(x, y, 3);
+  }
+}
+function notesAt(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('class', 'carol-note');
+    t.setAttribute('x', x + rand(-14, 14)); t.setAttribute('y', y - 8);
+    t.textContent = pick(['♪', '♫', '♪']);
+    scene.root.append(t);
+    const a = t.animate([
+      { transform: 'translate(0, 0)', opacity: 0 },
+      { transform: `translate(${rand(-8, 8)}px, -18px)`, opacity: 1, offset: 0.25 },
+      { transform: `translate(${rand(-16, 16)}px, -54px)`, opacity: 0 },
+    ], { duration: rand(2200, 3200), delay: i * 900 + rand(0, 400), easing: 'ease-out', fill: 'backwards' });
+    a.finished.then(() => t.remove(), () => t.remove());
   }
 }
 
@@ -508,10 +515,12 @@ async function snack() {
 
 /* ---------- a visitor ---------- */
 
+let visiting = false; // someone is standing at the visitor's spot
 async function visitor() {
   const v = scene.group.visitor;
-  if (!v) return; // the café's customers come in through js/cafe.js instead
+  if (!v || visiting) return; // the café's customers come in through js/cafe.js instead
   lastVisitor = Date.now();
+  visiting = true;
   const gen = generation;
   const look = typeof v.look === 'function' ? v.look(stage) : v.look;
   const p = { ...look, pose: 'stand', x: offscreenX(), y: v.y, s: v.s || 1.4, pid: 'v' };
@@ -553,8 +562,288 @@ async function visitor() {
     if (gen !== generation) return;
     await walkTo(el, { x: v.x, y: v.y, s: p.s }, offscreenX());
   } finally {
+    visiting = false;
     el.remove();
   }
+}
+
+/* ---------- a record starts: cheers and a dance ---------- */
+
+let dancing = false;
+async function party() {
+  const gen = generation;
+  const people = present();
+  if (!people.length) return;
+  sfx.sparkle();
+  // Free hands go up; full ones just bounce along.
+  people.forEach((el, i) => setTimeout(() => {
+    if (gen === generation) act(el, el.dataset.hold ? 'laugh' : 'cheer');
+  }, i * 140));
+  const fan = pick(people);
+  say(dataOf(fan), pick(['yesss!', 'I love this one!', 'ooh, this song!', 'turn it up!', 'good pick!']), 2200);
+  await wait(1900);
+  if (gen === generation) await dance();
+}
+
+// The room's wanderer gets up, walks out to the open floor, dances, and sits back down.
+async function dance() {
+  const el = present().find((e) => dataOf(e).wanders);
+  const walker = el && scene.root.querySelector(`.walker[data-pid="w${el.dataset.pid}"]`);
+  if (!walker || dancing || visiting) return;
+  const gen = generation;
+  const p = dataOf(el);
+  const s = p.s || 1.5;
+  const at = { x: p.x, y: p.y + walkerDrop(p), s };
+  const spot = 893;
+  const kept = walker.dataset.hold;
+  dancing = visiting = true;
+  busy.add(el.dataset.pid);
+  try {
+    setHold(walker, '');
+    await standUp(el, walker);
+    await walkTo(walker, at, spot);
+    if (gen !== generation) return;
+    walker.classList.add('dancing');
+    const friends = present();
+    friends.forEach((f) => act(f, 'groove'));
+    for (let i = 0; i < 3; i++) {
+      notesAt(spot, at.y - 88 * s, 2);
+      await wait(2200);
+      if (gen !== generation) return;
+      if (i === 1) await twirl(walker, { ...at, x: spot });
+    }
+    await endLoop(walker, 'dancing');
+    if (gen !== generation) return;
+    const friend = pick(present());
+    if (friend) say(dataOf(friend), pick(['woo!', 'nice moves!', '10 out of 10', 'encore!']), 1900);
+    await walkTo(walker, { ...at, x: spot }, p.x);
+    if (gen !== generation) return;
+    await sitDown(el, walker);
+  } finally {
+    dancing = visiting = false;
+    if (gen === generation) {
+      el.classList.remove('away');
+      walker.classList.remove('out', 'shown', 'walking', 'dancing');
+      setHold(walker, kept || '');
+    }
+    busy.delete(el.dataset.pid);
+  }
+}
+
+// Once round on the spot: narrows, shows the other side, and comes back.
+function twirl(el, { x, y, s }) {
+  const start = performance.now();
+  return new Promise((resolve) => {
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 1100));
+      const turn = Math.cos(easeInOut(t) * Math.PI * 2);
+      el.setAttribute('transform', `translate(${x} ${(y - Math.sin(t * Math.PI) * 5).toFixed(1)}) scale(${(turn * s).toFixed(3)} ${s})`);
+      if (t < 1) requestAnimationFrame(step); else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- together: high fives, cheers, shared popcorn, yawns, a shoulder to nap on ---------- */
+
+// Works out how the shoulder and elbow must turn for the hand to reach a point (in the
+// group's units), plays it on top of the pose, holds, and eases back. The wrist turns the
+// other way so a cup stays level. Measurements are people.js's arm (shoulder 2,-42).
+function reachTo(el, p, X, Y, { go = 420, hold = 260, back = 520 } = {}) {
+  const s = p.s || 1.5;
+  const A = 24.74; const B = 20.22; const deg = 180 / Math.PI;
+  // Too far for the arm alone: lean the body that way first (it turns at the hip).
+  const short = Math.hypot((X - p.x) / s - 2, (Y - p.y) / s + 42) - (A + B);
+  const lean = short > 0 ? Math.sign(X - p.x) * Math.min(13, 3 + short * 1.2) : 0;
+  const [sin, cos] = [Math.sin(lean / deg), Math.cos(lean / deg)];
+  let dx = (X - p.x) / s - (2 * cos + 42 * sin);
+  let dy = (Y - p.y) / s - (2 * sin - 42 * cos);
+  const d = Math.hypot(dx, dy);
+  const far = Math.min(Math.max(d, 8), A + B - 0.5);
+  dx *= far / d; dy *= far / d;
+  const base = Math.atan2(dy, dx);
+  const bend = Math.acos((A * A + far * far - B * B) / (2 * A * far));
+  // Of the two ways to bend, the one with the lower elbow.
+  const a = [base + bend, base - bend].sort((m, n) => Math.sin(n) - Math.sin(m))[0];
+  const f = Math.atan2(dy - A * Math.sin(a), dx - A * Math.cos(a));
+  const wrap = (v, lo) => ((v - lo) % 360 + 360) % 360 + lo;
+  const arm = wrap(a * deg - Math.atan2(24, -6) * deg - lean, -70); // up by way of the front
+  const fore = wrap(f * deg - Math.atan2(3, -20) * deg - arm - lean, -180);
+  const total = go + hold + back;
+  const turn = (sel, r) => el.querySelector(sel)?.animate([
+    { transform: 'rotate(0deg)', easing: 'cubic-bezier(.4, 0, .3, 1)' },
+    { transform: `rotate(${r.toFixed(1)}deg)`, offset: go / total },
+    { transform: `rotate(${r.toFixed(1)}deg)`, offset: (go + hold) / total, easing: 'cubic-bezier(.45, .05, .55, .95)' },
+    { transform: 'rotate(0deg)' },
+  ], { duration: total, composite: 'add' })?.finished.catch(() => {});
+  return Promise.all([turn('.arm', arm), turn('.forearm', fore), turn('.wrist', -(arm + fore + lean)), lean && turn('.bodywrap', lean)]);
+}
+
+const DRINKS = /^(mug|latte|cocoa|hotcocoa|redcup|lemonade|togo|hot|hotlatte|iced)\b/;
+const upright = (el) => !['recline', 'lie'].includes(dataOf(el).pose) && dataOf(el).face !== 'right';
+// Pairs sitting within arm's reach of each other, left one first, that pass a test.
+function pairs(test, reach = 128) {
+  const people = present().filter(upright).sort((a, b) => dataOf(a).x - dataOf(b).x);
+  const out = [];
+  for (let i = 0; i < people.length; i++) {
+    for (let j = i + 1; j < people.length; j++) {
+      const [a, b] = [dataOf(people[i]), dataOf(people[j])];
+      if (Math.hypot(b.x - a.x, b.y - a.y) <= reach && b.x - a.x > 24 && test(people[i], people[j])) out.push([people[i], people[j]]);
+    }
+  }
+  return out;
+}
+async function withPair([a, b], fn) {
+  busy.add(a.dataset.pid); busy.add(b.dataset.pid);
+  a.classList.add('turned');
+  try { await wait(320); await fn(dataOf(a), dataOf(b)); } finally {
+    a.classList.remove('turned');
+    busy.delete(a.dataset.pid); busy.delete(b.dataset.pid);
+  }
+}
+// A little star where hands or cups meet.
+function spark(x, y) {
+  const g = document.createElementNS(NS, 'path');
+  g.setAttribute('class', 'spark');
+  g.setAttribute('d', `M${x} ${y - 13} V${y - 7} M${x + 10} ${y - 8} L${x + 6} ${y - 4} M${x - 10} ${y - 8} L${x - 6} ${y - 4} M${x + 13} ${y + 2} H${x + 8} M${x - 13} ${y + 2} H${x - 8}`);
+  g.style.transformOrigin = `${x}px ${y}px`;
+  scene.root.append(g);
+  setTimeout(() => g.remove(), 600);
+}
+
+// One piece of popcorn in an arc; a miss bounces off and drops to the floor.
+async function toss([x, y], [tx, ty], miss) {
+  const k = document.createElementNS(NS, 'circle');
+  k.setAttribute('class', 'kernel'); k.setAttribute('r', 3.2);
+  scene.root.append(k);
+  const top = Math.min(y, ty) - 46;
+  const frames = [];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12;
+    const cy = (1 - t) ** 2 * y + 2 * (1 - t) * t * (2 * top - (y + ty) / 2) + t * t * ty;
+    frames.push({ transform: `translate(${(x + (tx - x) * t).toFixed(1)}px, ${(miss ? cy - 14 * t : cy).toFixed(1)}px)`, offset: t * (miss ? 0.6 : 1) });
+  }
+  if (miss) {
+    const away = Math.sign(x - tx) || 1;
+    frames.push({ transform: `translate(${tx + away * 12}px, ${ty - 30}px)`, offset: 0.74, easing: 'ease-in' }, { transform: `translate(${tx + away * 26}px, ${ty + 110}px)`, opacity: 1, offset: 0.96 }, { transform: `translate(${tx + away * 27}px, ${ty + 110}px)`, opacity: 0, offset: 1 });
+  }
+  await k.animate(frames, { duration: miss ? 1050 : 620, fill: 'forwards' }).finished.catch(() => {});
+  k.remove();
+}
+
+const TOGETHER = {
+  async five() {
+    const two = pick(pairs((m, n) => dataOf(n).x - dataOf(m).x > 58, 150));
+    if (!two) return TOGETHER.cheers();
+    const [a, b] = two;
+    const gen = generation;
+    // Hands full? Put it down for a moment.
+    const kept = two.map((el) => (el.dataset.hold && !isLapItem(el.dataset.hold) ? el.dataset.hold : ''));
+    await withPair(two, async (pa, pb) => {
+      await Promise.all([talk(b, pb, pick(['up high!', 'high five!', 'we did it!']), 1300), ...two.map((el, i) => kept[i] && holdOut(el))]);
+      if (gen !== generation) return;
+      const x = (pa.x + pb.x) / 2;
+      const y = Math.min(pa.y - 42 * (pa.s || 1.5), pb.y - 42 * (pb.s || 1.5)) - 26;
+      setTimeout(() => { spark(x, y); sfx.flick(); }, 430);
+      await Promise.all([reachTo(a, pa, x - 2, y), reachTo(b, pb, x + 2, y)]);
+      if (gen !== generation) return;
+      await Promise.all(two.map((el, i) => kept[i] && holdIn(el, kept[i])));
+      if (Math.random() < 0.5) await Promise.all(two.map((el) => act(el, 'laugh')));
+    });
+  },
+  async cheers() {
+    const two = pick(pairs((a, b) => DRINKS.test(a.dataset.hold) && DRINKS.test(b.dataset.hold)));
+    if (!two) return TOGETHER.popcorn();
+    await withPair(two, async (pa, pb) => {
+      const x = (pa.x + pb.x) / 2;
+      const y = Math.min(pa.y - 42 * (pa.s || 1.5), pb.y - 42 * (pb.s || 1.5)) + (pb.x - pa.x < 70 ? 14 : -4);
+      say(pb, 'cheers!', 1500);
+      setTimeout(() => { spark(x, y - 6); sfx.flick(); }, 430);
+      await Promise.all([reachTo(two[0], pa, x - 9, y), reachTo(two[1], pb, x + 9, y)]);
+      await Promise.all(two.map((el) => act(el, 'sip')));
+    });
+  },
+  // Popcorn tossed to a friend's open mouth: two catches and one off the nose.
+  async popcorn() {
+    const owner = present().find((el) => el.dataset.hold === 'popcorn');
+    if (!owner) return TOGETHER.yawn();
+    const p = dataOf(owner);
+    const friend = pick(present().filter((el) => el !== owner && upright(el) && Math.abs(dataOf(el).x - p.x) > 60 && Math.abs(dataOf(el).x - p.x) < 330));
+    if (!friend) return TOGETHER.yawn();
+    const f = dataOf(friend);
+    const gen = generation;
+    const [s, fs] = [p.s || 1.5, f.s || 1.5];
+    const left = f.x < p.x; // the one on the left turns round to face the other
+    busy.add(owner.dataset.pid); busy.add(friend.dataset.pid);
+    (left ? friend : owner).classList.add('turned');
+    try {
+      say(p, pick(['catch!', 'open wide!', 'ready?']), 1500);
+      await wait(700);
+      const miss = Math.floor(rand(0, 3));
+      for (let i = 0; i < 3; i++) {
+        if (gen !== generation) return;
+        const mouth = [f.x + (left ? 12 : -12) * fs, f.y - 55 * fs];
+        const from = [p.x - 34 * s, p.y - 50 * s];
+        friend.classList.add('catching');
+        reachTo(owner, p, from[0], from[1], { go: 260, hold: 60, back: 380 });
+        await wait(270);
+        await toss(from, mouth, i === miss);
+        if (i === miss) say(f, pick(['ow!', 'missed!', 'my nose!']), 1200);
+        else { friend.classList.remove('catching'); await act(friend, 'chew', 1200); }
+        await wait(260);
+      }
+      friend.classList.remove('catching');
+      await talk(friend, f, pick(['nice throw!', 'two out of three!', 'again!']), 1700);
+    } finally {
+      friend.classList.remove('turned', 'catching'); owner.classList.remove('turned');
+      busy.delete(owner.dataset.pid); busy.delete(friend.dataset.pid);
+    }
+  },
+  // One yawn sets off the next, spreading out from whoever started.
+  async yawn() {
+    const people = present();
+    const first = pick(people);
+    if (!first) return;
+    const x = dataOf(first).x;
+    const line = [...people].sort((a, b) => Math.abs(dataOf(a).x - x) - Math.abs(dataOf(b).x - x)).slice(0, 4);
+    line.forEach((el) => busy.add(el.dataset.pid));
+    try {
+      say(dataOf(first), '*yaaawn*', 1900);
+      await Promise.all(line.map((el, i) => wait(i * 1100).then(() => act(el, 'yawn', 4500))));
+      if (line[1]) await talk(line[1], dataOf(line[1]), pick(['stop, you started it', 'now I\'m sleepy', 'contagious!']), 1900);
+    } finally { line.forEach((el) => busy.delete(el.dataset.pid)); }
+  },
+  // Someone nods off against the friend in front of them, then wakes with a start.
+  async nap() {
+    const two = pick(pairs((a, b) => !b.dataset.hold || DRINKS.test(b.dataset.hold) || isLapItem(b.dataset.hold), 110));
+    if (!two) return TOGETHER.yawn();
+    const [friend, sleepy] = two;
+    const gen = generation;
+    busy.add(friend.dataset.pid); busy.add(sleepy.dataset.pid);
+    const pf = dataOf(friend); const ps = dataOf(sleepy); const s = ps.s || 1.5;
+    const lean = -Math.min(17, Math.max(7, Math.asin(Math.min(1, Math.max(0, ps.x - pf.x - 24 * s) / (66 * s))) * 180 / Math.PI));
+    try {
+      await act(sleepy, 'yawn', 4500);
+      sleepy.classList.add('napping');
+      const ease = 'cubic-bezier(.45, .05, .55, .95)';
+      const body = sleepy.querySelector('.bodywrap').animate([
+        { transform: 'rotate(0deg)', easing: ease }, { transform: `rotate(${lean * 0.5}deg)`, offset: 0.1, easing: ease }, { transform: `rotate(${lean * 0.3}deg)`, offset: 0.14, easing: ease },
+        { transform: `rotate(${lean}deg)`, offset: 0.24, easing: ease }, { transform: `rotate(${lean * 0.94}deg)`, offset: 0.55, easing: ease }, { transform: `rotate(${lean}deg)`, offset: 0.93, easing: 'cubic-bezier(.3, 1.4, .5, 1)' }, { transform: 'rotate(0deg)' },
+      ], { duration: 11000, composite: 'add' });
+      await wait(4200);
+      if (gen === generation) { friend.classList.add('turned'); await talk(friend, pf, pick(['aww', 'shh, sleeping', '…again?', 'comfy?']), 2200); friend.classList.remove('turned'); }
+      await body.finished.catch(() => {});
+      sleepy.classList.remove('napping');
+      if (gen === generation) await talk(sleepy, ps, pick(["I'm awake!", 'huh? what?', 'just resting my eyes']), 1900);
+    } finally {
+      sleepy.classList.remove('napping'); friend.classList.remove('turned');
+      busy.delete(friend.dataset.pid); busy.delete(sleepy.dataset.pid);
+    }
+  },
+};
+async function together() {
+  const late = stage.dataset.sky === 'midnight';
+  await pick([TOGETHER.five, TOGETHER.cheers, TOGETHER.popcorn, TOGETHER.yawn, TOGETHER.nap, ...(late ? [TOGETHER.yawn, TOGETHER.nap] : [TOGETHER.five])])();
 }
 
 function effect(name, p) {
@@ -570,5 +859,7 @@ function effect(name, p) {
 export function playEvent(kind, name) {
   if (kind === 'moment' && name) return MOMENTS[name]?.();
   if (kind === 'xmas' && name) return XMAS[name]?.();
-  return ({ chat, solo, moment, snack, visitor, xmas })[kind]?.();
+  if (kind === 'pairs') return { five: pairs(() => true, 150).length, cheers: pairs((a, b) => DRINKS.test(a.dataset.hold) && DRINKS.test(b.dataset.hold)).length, nap: pairs(() => true, 110).length };
+  if (kind === 'together' && name) return TOGETHER[name]?.();
+  return ({ chat, solo, moment, snack, visitor, xmas, together, party })[kind]?.();
 }
